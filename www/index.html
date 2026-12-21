@@ -955,7 +955,11 @@
       align-items: center;
       justify-content: center;
       gap: 16px;
-      transition: opacity 0.4s ease, visibility 0.4s ease;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+      animation: splashAutoHide 0.35s ease 0.95s forwards;
+    }
+    @keyframes splashAutoHide {
+      to { opacity: 0; visibility: hidden; pointer-events: none; }
     }
     #app-splash.hide {
       opacity: 0;
@@ -1288,6 +1292,25 @@
     <p class="splash-sub">Etiket · Kasa-Raf · HFA</p>
     <div class="splash-bar"><div class="splash-bar-fill"></div></div>
   </div>
+  <script>
+    (function () {
+      var hideSplash = function () {
+        var sp = document.getElementById('app-splash');
+        if (sp) { sp.classList.add('hide'); sp.style.display = 'none'; }
+      };
+      setTimeout(hideSplash, 850);
+      window.addEventListener('error', function (e) {
+        hideSplash();
+        var t = document.getElementById('toast-container');
+        if (t) {
+          var d = document.createElement('div');
+          d.className = 'toast toast-error';
+          d.textContent = 'JS Hatası: ' + (e.message || 'Bilinmeyen hata');
+          t.appendChild(d);
+        }
+      });
+    })();
+  </script>
   <div id="toast-container" class="toast-container"></div>
 
   <div class="app-shell">
@@ -1811,6 +1834,31 @@
       </ol>
       <div class="banner banner-amber">
         <span>Tasarımı onayladığınızda bilgisayarınızdaki <strong>etiket</strong> klasörüne Capacitor + Android yapısını kurup APK derlemeye geçebiliriz.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Canlı Kamera Modalı -->
+  <div id="camera-modal" class="modal-backdrop">
+    <div class="modal-card" style="padding:14px;">
+      <div class="row-between">
+        <div style="font-size:15px;font-weight:800;">Kamera Tarayıcı</div>
+        <button id="cam-close-btn" type="button" class="modal-close">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div style="position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;">
+        <video id="cam-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
+        <div style="position:absolute;inset:14% 8%;border:2px solid rgba(56,189,248,0.85);border-radius:12px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,0.28);"></div>
+      </div>
+      <canvas id="cam-canvas" class="hidden"></canvas>
+      <div id="cam-error-msg" class="banner banner-amber hidden" style="font-size:12px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button id="cam-snap-btn" type="button" class="btn btn-primary btn-flex">Fotoğrafı Çek &amp; Tara</button>
+        <label class="btn btn-outline">
+          <span>Dosyadan</span>
+          <input id="cam-fallback-input" type="file" accept="image/*" capture="environment" class="hidden" />
+        </label>
       </div>
     </div>
   </div>
@@ -3151,31 +3199,6 @@
       if (sp) sp.classList.add('hide');
     }, 900);
   </script>
-
-  <!-- Canlı Kamera Modalı -->
-  <div id="camera-modal" class="modal-backdrop">
-    <div class="modal-card" style="padding:14px;">
-      <div class="row-between">
-        <div style="font-size:15px;font-weight:800;">Kamera Tarayıcı</div>
-        <button id="cam-close-btn" type="button" class="modal-close">
-          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        </button>
-      </div>
-      <div style="position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;">
-        <video id="cam-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
-        <div style="position:absolute;inset:14% 8%;border:2px solid rgba(56,189,248,0.85);border-radius:12px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,0.28);"></div>
-      </div>
-      <canvas id="cam-canvas" class="hidden"></canvas>
-      <div id="cam-error-msg" class="banner banner-amber hidden" style="font-size:12px;"></div>
-      <div style="display:flex;gap:8px;">
-        <button id="cam-snap-btn" type="button" class="btn btn-primary btn-flex">Fotoğrafı Çek &amp; Tara</button>
-        <label class="btn btn-outline">
-          <span>Dosyadan</span>
-          <input id="cam-fallback-input" type="file" accept="image/*" capture="environment" class="hidden" />
-        </label>
-      </div>
-    </div>
-  </div>
 
 </body>
 </html>
