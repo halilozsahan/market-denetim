@@ -1,0 +1,11 @@
+{
+  "appId": "com.marketdenetim.app",
+  "appName": "Market Denetim",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}

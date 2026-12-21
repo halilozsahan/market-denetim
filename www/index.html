@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Market Denetim" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Market Denetim — Etiket, Kasa-Raf ve HFA</title>
+  <style>
+    :root {
+      --bg: #EEF2F6;
+      --surface: #F4F6F9;
+      --card: #FFFFFF;
+      --navy: #0F172A;
+      --navy-2: #1E293B;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --sky: #0284C7;
+      --sky-dark: #0369A1;
+      --sky-soft: #E0F2FE;
+      --emerald: #059669;
+      --emerald-soft: #D1FAE5;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --rose: #DC2626;
+      --rose-soft: #FEE2E2;
+      --violet: #7C3AED;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      touch-action: manipulation;
+      line-height: 1.4;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button, label.btn {
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    svg.icon {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    svg.icon-sm { width: 16px; height: 16px; }
+    svg.icon-xs { width: 14px; height: 14px; }
+    svg.icon-lg { width: 24px; height: 24px; }
+
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--surface);
+      position: relative;
+      box-shadow: 0 0 36px rgba(15, 23, 42, 0.08);
+      padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      padding-top: max(12px, env(safe-area-inset-top, 12px));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .header-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(14, 165, 233, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7DD3FC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .header-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-subtitle {
+      font-size: 11px;
+      color: #CBD5E1;
+      margin: 2px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-apk-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      min-height: 38px;
+      border-radius: 10px;
+      background: var(--navy-2);
+      border: 1px solid #334155;
+      color: #BAE6FD;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Main Content */
+    .main-content {
+      padding: 14px;
+    }
+    .tab-view {
+      display: none;
+      animation: fadeUp 0.18s ease-out;
+    }
+    .tab-view.active {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 520px) {
+      .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .stack-md { display: flex; flex-direction: column; gap: 12px; }
+    .flex-wrap-gap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    /* Typography */
+    h2.section-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 4px 0 2px;
+      color: var(--text);
+    }
+    h3.card-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text);
+    }
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 2px 0;
+    }
+    .muted-xs {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .muted-2xs {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-sky { background: var(--sky-soft); color: var(--sky-dark); }
+    .badge-emerald { background: var(--emerald-soft); color: #065F46; }
+    .badge-amber { background: var(--amber-soft); color: #92400E; }
+    .badge-rose { background: var(--rose-soft); color: #B91C1C; }
+    .badge-slate { background: #F1F5F9; color: #475569; }
+
+    /* Inputs */
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 5px;
+    }
+    .input, .select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 15px;
+      color: var(--text);
+      background: #F8FAFC;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .input:focus, .select:focus {
+      background: #FFFFFF;
+      border-color: var(--sky);
+    }
+    .input-sm {
+      min-height: 36px;
+      padding: 6px 8px;
+      font-size: 14px;
+      border-radius: 8px;
+    }
+    .checkbox-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: #F8FAFC;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .checkbox-box input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--emerald);
+    }
+    .red-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--rose);
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--sky); color: #FFFFFF; }
+    .btn-navy { background: var(--navy); color: #FFFFFF; }
+    .btn-emerald { background: var(--emerald); color: #FFFFFF; }
+    .btn-amber { background: var(--amber); color: #FFFFFF; }
+    .btn-rose-soft { background: var(--rose-soft); color: #B91C1C; border-color: #FECACA; }
+    .btn-rose-solid { background: var(--rose); color: #FFFFFF; }
+    .btn-light { background: #F1F5F9; color: #1E293B; border-color: var(--border); }
+    .btn-outline { background: #FFFFFF; color: #334155; border-color: var(--border-strong); }
+    .btn-ghost-danger { background: transparent; color: var(--rose); }
+    .btn-full { width: 100%; }
+    .btn-flex { flex: 1; }
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 12px; border-radius: 10px; }
+
+    /* Stat Tiles */
+    .stat-card {
+      background: var(--card);
+      border-radius: 15px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+    }
+    .stat-sub {
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Module Cards */
+    .module-card {
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      color: var(--text);
+    }
+    .module-card:active { transform: scale(0.99); }
+    .module-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .module-body { flex: 1; min-width: 0; }
+    .module-title { font-size: 15px; font-weight: 800; margin: 0; }
+    .module-desc { font-size: 12px; color: var(--muted); margin: 3px 0 0; line-height: 1.4; }
+
+    /* Segmented Toggle */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      background: #E2E8F0;
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .seg-4 { grid-template-columns: repeat(4, 1fr); }
+    .seg-btn {
+      min-height: 40px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 8px;
+    }
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+    .seg-btn.active-amber {
+      background: var(--amber);
+      color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(217, 119, 6, 0.35);
+    }
+
+    /* Camera / Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      background: #F8FAFC;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .camera-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--sky-soft);
+      color: var(--sky);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+    }
+    .scan-overlay {
+      position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+      background: var(--navy);
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .scan-overlay img {
+      max-width: 100%;
+      max-height: 210px;
+      object-fit: contain;
+      display: block;
+    }
+    .sample-label-box {
+      width: 100%;
+      padding: 14px;
+      background: #FFFBEB;
+      color: var(--navy);
+      border: 4px solid #F59E0B;
+      border-radius: 12px;
+      text-align: left;
+    }
+    .scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #0EA5E9, #7DD3FC, transparent);
+      box-shadow: 0 0 14px rgba(14, 165, 233, 0.95);
+      animation: scanMove 1.2s ease-in-out infinite;
+    }
+    @keyframes scanMove {
+      0% { top: 8%; }
+      50% { top: 90%; }
+      100% { top: 8%; }
+    }
+
+    /* Info banners */
+    .banner {
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .banner-sky { background: #F0F9FF; border: 1px solid #BAE6FD; color: #0C4A6E; }
+    .banner-amber { background: #FFFBEB; border: 1px solid #FCD34D; color: #78350F; }
+
+    /* Lists */
+    .list-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .list-item-soft {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .list-item-risk {
+      border-color: #FCA5A5;
+      background: #FEF2F2;
+    }
+    .index-pill {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #E2E8F0;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .item-main { flex: 1; min-width: 0; }
+    .item-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 3px 0 0;
+    }
+    .icon-del-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #94A3B8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .scroll-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .pill-btn {
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      background: #F1F5F9;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+    .search-wrap svg.icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94A3B8;
+      pointer-events: none;
+    }
+    .search-wrap input { padding-left: 36px; }
+
+    .mini-stat {
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+    }
+    .mini-stat-rose { background: #FEF2F2; border-color: #FECACA; color: #B91C1C; }
+    .mini-stat-emerald { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .mini-stat-sky { background: #F0F9FF; border-color: #BAE6FD; color: #0369A1; }
+    .mini-stat-val { font-size: 17px; font-weight: 800; line-height: 1.2; }
+    .mini-stat-lbl { font-size: 10px; font-weight: 700; margin-top: 2px; opacity: 0.85; }
+
+    .kasa-scroll {
+      max-height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .kasa-inline-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      align-items: center;
+    }
+    .kasa-inline-inputs label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .kasa-inline-inputs input {
+      width: 78px;
+      min-height: 32px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 700;
+      background: #FFFFFF;
+    }
+
+    .receipt-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+    }
+    .receipt-preview img {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+    }
+
+    .hfa-row {
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .hfa-row.risk { border-color: #FCA5A5; background: #FFFBFB; }
+
+    .empty-box {
+      background: #F8FAFC;
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 20px 14px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 680px;
+      background: rgba(255, 255, 255, 0.98);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px;
+      padding-bottom: max(8px, env(safe-area-inset-bottom, 8px));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      z-index: 40;
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.06);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: #64748B;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 2px;
+      min-height: 52px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .nav-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s;
+    }
+    .nav-btn.active { color: var(--sky); }
+    .nav-btn.active .nav-pill { background: var(--sky-soft); }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: #F1F5F9;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .toast-container {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top, 14px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 400px;
+      z-index: 70;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .toast {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.22);
+      transition: opacity 0.25s;
+    }
+    .toast-info { background: var(--navy); }
+    .toast-success { background: var(--emerald); }
+    .toast-error { background: var(--rose); }
+    .toast-warn { background: var(--amber); }
+
+    .hidden { display: none !important; }
+    .text-rose { color: var(--rose); }
+    .text-emerald { color: var(--emerald); }
+    .text-amber { color: var(--amber); }
+    .text-sky { color: var(--sky); }
+    .text-violet { color: var(--violet); }
+    .font-bold { font-weight: 700; }
+
+    /* Chart SVG box */
+    .chart-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .apk-steps {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 640px) {
+      body { background: var(--surface); }
+      .app-shell { box-shadow: none; }
+      .input, .select { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-container" class="toast-container"></div>
+
+  <div class="app-shell">
+    <!-- Üst Başlık -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="header-logo">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <div style="min-width:0">
+          <h1 class="header-title">Market Denetim</h1>
+          <p id="header-subtitle" class="header-subtitle">Etiket · Kasa-Raf · HFA Takip</p>
+        </div>
+      </div>
+      <button id="btn-apk-info" type="button" class="header-apk-btn">
+        <svg class="icon icon-xs" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
+        <span>APK Planı</span>
+      </button>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== 1. ANA SAYFA ==================== -->
+      <section id="view-home" class="tab-view active">
+        <div class="card stack-md">
+          <div class="row-between">
+            <div>
+              <span class="badge badge-sky">Aktif Denetim Oturumu</span>
+              <h2 class="section-title">Saha Kontrol Paneli</h2>
+            </div>
+            <span id="today-date-badge" class="badge badge-slate"></span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="global-market-name" class="field-label">Market / Şube Adı</label>
+              <input id="global-market-name" type="text" value="Örnek Market — Merkez" class="input" />
+            </div>
+            <div>
+              <label for="global-inspector-name" class="field-label">Denetim Personeli</label>
+              <input id="global-inspector-name" type="text" value="Denetim Ekibi 1" class="input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Kartları -->
+        <div class="grid-4">
+          <div class="stat-card">
+            <div class="stat-top">
+              <span>Etiket Kaydı</span>
+              <span class="text-sky"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>
+            </div>
+            <div id="stat-labels-total" class="stat-value">0</div>
+            <div id="stat-unlabeled" class="stat-sub text-amber">0 etiketsiz</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <span>Kasa-Raf</span>
+              <span class="text-emerald"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg></span>
+            </div>
+            <div id="stat-shelf-count" class="stat-value">0</div>
+            <div id="stat-shelf-diff" class="stat-sub text-rose">0 uyumsuz</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <span>HFA Havuzu</span>
+              <span class="text-violet"><svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
+            </div>
+            <div id="stat-hfa-total" class="stat-value">120</div>
+            <div class="stat-sub muted-2xs">Haftada 2 gün</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <span>Fahiş Risk</span>
+              <span class="text-rose"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+            </div>
+            <div id="stat-hfa-risk" class="stat-value text-rose">0</div>
+            <div id="stat-hfa-threshold" class="stat-sub muted-2xs">≥ %10 artış</div>
+          </div>
+        </div>
+
+        <div class="stack-sm">
+          <div class="eyebrow" style="padding: 0 4px;">Denetim Modülleri</div>
+
+          <button type="button" data-go-tab="etiket" class="module-card">
+            <div class="module-icon" style="background:#E0F2FE;color:#0284C7;">
+              <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+            </div>
+            <div class="module-body">
+              <div class="module-title">1. Etiket Denetimi</div>
+              <p class="module-desc">Raf etiketi fotoğrafından fiyat, değişim tarihi, birim fiyat, menşei ve Yerli Üretim logosu; etiketsiz ürünlerde marka okuyup işaretleyin.</p>
+            </div>
+            <svg class="icon" style="color:#94A3B8" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+
+          <button type="button" data-go-tab="kasa" class="module-card">
+            <div class="module-icon" style="background:#D1FAE5;color:#059669;">
+              <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M16 16h6"/><path d="M19 13v6"/><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h4"/><path d="M8 11h6"/></svg>
+            </div>
+            <div class="module-body">
+              <div class="module-title">2. Kasa – Raf Denetimi</div>
+              <p class="module-desc">Raftaki 5–15 ürünün etiketini çekin, kasa fişini ekleyin; sistem TL ve % farkı otomatik hesaplasın.</p>
+            </div>
+            <svg class="icon" style="color:#94A3B8" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+
+          <button type="button" data-go-tab="hfa" class="module-card">
+            <div class="module-icon" style="background:#FEE2E2;color:#DC2626;">
+              <svg class="icon icon-lg" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            </div>
+            <div class="module-body">
+              <div class="module-title">3. HFA (Fahiş Fiyat) Denetimi</div>
+              <p class="module-desc">100+ belirli ürün için haftada 2 gün fiyat etiketi takibi yapın, haftalar arası artışları grafikle karşılaştırın.</p>
+            </div>
+            <svg class="icon" style="color:#94A3B8" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="banner banner-sky">
+          <svg class="icon icon-sm" style="margin-top:2px;color:#0284C7;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <div><strong>Çevrimdışı Hazır:</strong> Bu sürüm sıfır dış bağlantı ile telefonunuzda internet olmadan da tam tasarımla açılır. OCR alanı şimdilik örnek okuma simülasyonudur; APK aşamasında <strong>Google ML Kit</strong> bağlanacaktır.</div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. ETİKET DENETİMİ ==================== -->
+      <section id="view-etiket" class="tab-view">
+        <div class="card stack-md">
+          <div class="row-between">
+            <div>
+              <h2 class="section-title" style="margin-top:0;">Etiket Denetimi</h2>
+              <p class="muted-xs">Fotoğraf çekin veya örnek okuma ile test edin</p>
+            </div>
+            <span id="etiket-mode-badge" class="badge badge-sky">Etiketli</span>
+          </div>
+
+          <div class="segmented">
+            <button id="mode-labeled-btn" type="button" class="seg-btn active">
+              <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/></svg>
+              Raf Etiketli
+            </button>
+            <button id="mode-unlabeled-btn" type="button" class="seg-btn">
+              <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M12 2H4a2 2 0 0 0-2 2v8l8.7 8.7a2.4 2.4 0 0 0 3.4 0l2.2-2.2"/></svg>
+              Etiketsiz Ürün
+            </button>
+          </div>
+
+          <div class="dropzone">
+            <div id="etiket-empty-state" class="stack-sm" style="align-items:center;">
+              <div class="camera-circle">
+                <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              </div>
+              <div>
+                <div id="etiket-camera-title" style="font-size:14px;font-weight:800;">Raf Etiketinin Fotoğrafını Çek</div>
+                <p id="etiket-camera-desc" class="muted-xs" style="margin-top:3px;">Fiyat, değişim tarihi, birim fiyat, menşei ve yerli üretim logosu okunur</p>
+              </div>
+              <div class="flex-wrap-gap" style="justify-content:center;margin-top:4px;">
+                <button id="etiket-live-cam-btn" type="button" class="btn btn-primary">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                  <span>Canlı Kamera</span>
+                </button>
+                <label class="btn btn-outline">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                  <span>Fotoğraf Seç</span>
+                  <input id="etiket-file-input" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button id="etiket-sample-btn" type="button" class="btn btn-outline">
+                  <svg class="icon icon-sm text-sky" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
+                  <span>Örnek Okuma</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="etiket-preview-state" class="hidden stack-sm">
+              <div class="scan-overlay">
+                <img id="etiket-preview-img" src="" alt="Önizleme" class="hidden" />
+                <div id="etiket-sample-card" class="sample-label-box hidden"></div>
+                <div id="etiket-scan-line" class="scan-line hidden"></div>
+              </div>
+              <div class="row-between">
+                <span id="etiket-ocr-status" style="font-size:12px;font-weight:700;color:#059669;">Alanlar dolduruldu</span>
+                <button id="etiket-reset-photo" type="button" class="btn btn-sm btn-ghost-danger">Değiştir</button>
+              </div>
+              <pre id="etiket-ocr-raw" class="hidden" style="margin:0;padding:8px 10px;background:#0F172A;color:#E2E8F0;border-radius:10px;font-size:11px;max-height:92px;overflow:auto;text-align:left;white-space:pre-wrap;"></pre>
+            </div>
+          </div>
+
+          <form id="etiket-form" class="stack-md">
+            <div id="unlabeled-banner" class="banner banner-amber hidden">
+              <svg class="icon icon-sm" style="color:#D97706;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+              <span>Bu kayıt <strong>"Etiketsiz Ürün"</strong> olarak işaretlenecek. Ürün üzerindeki marka ve adı doğrulayın.</span>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <label for="f-brand" class="field-label">Marka</label>
+                <input id="f-brand" type="text" placeholder="Örn: Sütaş" class="input" required />
+              </div>
+              <div>
+                <label for="f-product" class="field-label">Ürün Adı</label>
+                <input id="f-product" type="text" placeholder="Örn: Tam Yağlı Süt 1 L" class="input" required />
+              </div>
+            </div>
+
+            <div id="labeled-only-fields" class="stack-md">
+              <div class="grid-2">
+                <div>
+                  <label for="f-price" class="field-label">Raf Fiyatı (TL)</label>
+                  <input id="f-price" type="number" step="0.01" min="0" placeholder="0,00" class="input font-bold" />
+                </div>
+                <div>
+                  <label for="f-change-date" class="field-label">Fiyat Değişim Tarihi</label>
+                  <input id="f-change-date" type="date" class="input" />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label for="f-unit-price" class="field-label">Birim Fiyatı (TL)</label>
+                  <input id="f-unit-price" type="number" step="0.01" min="0" placeholder="0,00" class="input" />
+                </div>
+                <div>
+                  <label for="f-unit-type" class="field-label">Birim Türü</label>
+                  <select id="f-unit-type" class="select">
+                    <option value="kg">TL / kg</option>
+                    <option value="g">TL / 100 g</option>
+                    <option value="litre">TL / litre</option>
+                    <option value="ml">TL / 100 ml</option>
+                    <option value="adet">TL / adet</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label for="f-origin" class="field-label">Menşei</label>
+                  <input id="f-origin" type="text" placeholder="Örn: Türkiye" class="input" />
+                </div>
+                <div style="display:flex;align-items:flex-end;">
+                  <label class="checkbox-box" style="width:100%;">
+                    <span><span class="red-dot"></span>Yerli Üretim</span>
+                    <input id="f-domestic-logo" type="checkbox" />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="f-note" class="field-label">Denetim Notu (Opsiyonel)</label>
+              <input id="f-note" type="text" placeholder="Örn: Etiket okunaklı, tarih güncel" class="input" />
+            </div>
+
+            <div style="display:flex;gap:8px;">
+              <button type="submit" class="btn btn-navy btn-flex">
+                <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <span>Kaydı Ekle</span>
+              </button>
+              <button id="etiket-clear-btn" type="button" class="btn btn-light">Temizle</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card stack-sm">
+          <div class="row-between">
+            <h3 class="card-title">Son Etiket Kayıtları</h3>
+            <button type="button" data-go-tab="kayitlar" class="btn btn-sm" style="background:transparent;color:#0284C7;padding:4px 6px;">Tümünü Gör</button>
+          </div>
+          <div id="etiket-recent-list" class="stack-sm"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. KASA – RAF DENETİMİ ==================== -->
+      <section id="view-kasa" class="tab-view">
+        <div class="card stack-md">
+          <div class="row-between" style="align-items:flex-start;">
+            <div>
+              <span class="badge badge-emerald">Adım 1</span>
+              <h2 class="section-title">Raf Etiketi Fotoğrafları</h2>
+              <p class="muted-xs">5, 10 veya 15 ürünü etiketleriyle çekin</p>
+            </div>
+            <div style="text-align:right;">
+              <div id="kasa-item-count" style="font-size:26px;font-weight:800;color:#059669;line-height:1;">0</div>
+              <div class="eyebrow">Ürün</div>
+            </div>
+          </div>
+
+          <div class="flex-wrap-gap">
+            <label class="btn btn-emerald">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+              <span>Raf Resmi Ekle</span>
+              <input id="kasa-shelf-file" type="file" accept="image/*" capture="environment" multiple class="hidden" />
+            </label>
+            <button id="kasa-load-demo-btn" type="button" class="btn btn-light">10 Ürün Demo</button>
+            <button id="kasa-add-manual-btn" type="button" class="btn btn-outline">+ Manuel</button>
+          </div>
+
+          <div id="kasa-manual-box" class="hidden stack-sm" style="background:#F8FAFC;padding:12px;border-radius:12px;border:1px solid #E2E8F0;">
+            <input id="kasa-m-name" type="text" placeholder="Ürün adı" class="input" />
+            <div style="display:flex;gap:8px;">
+              <input id="kasa-m-price" type="number" step="0.01" placeholder="Raf fiyatı (TL)" class="input" />
+              <button id="kasa-m-save" type="button" class="btn btn-navy" style="white-space:nowrap;">Ekle</button>
+            </div>
+          </div>
+
+          <div id="kasa-shelf-list" class="kasa-scroll"></div>
+        </div>
+
+        <div class="card stack-md">
+          <div>
+            <span class="badge badge-sky">Adım 2</span>
+            <h2 class="section-title">Kasa Fişi &amp; Karşılaştırma</h2>
+            <p class="muted-xs">Fişin fotoğrafını ekleyin, raf fiyatlarıyla eşleştirilsin</p>
+          </div>
+
+          <div class="flex-wrap-gap">
+            <label class="btn btn-primary">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg>
+              <span>Fiş Fotoğrafı Çek</span>
+              <input id="kasa-receipt-file" type="file" accept="image/*" capture="environment" class="hidden" />
+            </label>
+            <button id="kasa-compare-btn" type="button" class="btn btn-navy">Fişle Karşılaştır</button>
+            <button id="kasa-reset-btn" type="button" class="btn btn-ghost-danger btn-sm">Sıfırla</button>
+          </div>
+
+          <div id="kasa-receipt-preview" class="receipt-preview hidden">
+            <img id="kasa-receipt-img" src="" alt="Fiş" />
+            <div>
+              <div style="font-size:13px;font-weight:700;">Fiş yüklendi</div>
+              <div class="muted-2xs">Karşılaştırma için ürünler eşleştirildi.</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="kasa-result-panel" class="card stack-md hidden">
+          <div class="row-between">
+            <h3 class="card-title">Karşılaştırma Raporu</h3>
+            <button id="kasa-save-report-btn" type="button" class="btn btn-emerald btn-sm">Raporu Kaydet</button>
+          </div>
+          <div class="grid-3">
+            <div class="mini-stat">
+              <div id="kr-total" class="mini-stat-val">0</div>
+              <div class="mini-stat-lbl">Toplam</div>
+            </div>
+            <div class="mini-stat mini-stat-rose">
+              <div id="kr-mismatch" class="mini-stat-val">0</div>
+              <div class="mini-stat-lbl">Artış / Fark</div>
+            </div>
+            <div class="mini-stat mini-stat-emerald">
+              <div id="kr-diff-sum" class="mini-stat-val">0 TL</div>
+              <div class="mini-stat-lbl">Toplam Fark</div>
+            </div>
+          </div>
+          <div id="kasa-compare-table" class="stack-sm"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. HFA (FAHİŞ FİYAT) ==================== -->
+      <section id="view-hfa" class="tab-view">
+        <div class="card stack-md">
+          <div class="row-between" style="align-items:flex-start;">
+            <div>
+              <h2 class="section-title" style="margin-top:0;">HFA (Fahiş Fiyat)</h2>
+              <p class="muted-xs">120 ürün · Haftada 2 gün okuma (Pzt &amp; Prş)</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;background:#F1F5F9;padding:5px 10px;border-radius:10px;font-size:12px;">
+              <label for="hfa-threshold-input" class="font-bold" style="color:#475569;">Eşik %</label>
+              <input id="hfa-threshold-input" type="number" min="1" max="100" value="10" class="input input-sm" style="width:54px;text-align:center;color:#DC2626;font-weight:800;background:#FFFFFF;" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="hfa-week-select" class="field-label">Karşılaştırma Haftası</label>
+              <select id="hfa-week-select" class="select">
+                <option value="51">51. Hafta (14–20 Ara)</option>
+                <option value="52" selected>52. Hafta (21–27 Ara)</option>
+              </select>
+            </div>
+            <div>
+              <label for="hfa-day-select" class="field-label">Denetim Günü</label>
+              <select id="hfa-day-select" class="select">
+                <option value="Pazartesi">1. Gün — Pazartesi</option>
+                <option value="Perşembe">2. Gün — Perşembe</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div class="search-wrap">
+              <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="hfa-search" type="text" placeholder="120 ürün ara..." class="input" />
+            </div>
+            <button id="hfa-risk-filter-btn" type="button" class="btn btn-rose-soft" style="white-space:nowrap;">Riskli</button>
+          </div>
+
+          <div id="hfa-cat-pills" class="scroll-pills"></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="mini-stat" style="background:#FFFFFF;">
+            <div id="hfa-sum-count" class="mini-stat-val">120</div>
+            <div class="mini-stat-lbl">Takip Edilen</div>
+          </div>
+          <div class="mini-stat mini-stat-rose">
+            <div id="hfa-sum-flagged" class="mini-stat-val">0</div>
+            <div class="mini-stat-lbl">Eşik Üstü</div>
+          </div>
+          <div class="mini-stat mini-stat-sky">
+            <div id="hfa-sum-avg" class="mini-stat-val">0%</div>
+            <div class="mini-stat-lbl">Ort. Değişim</div>
+          </div>
+        </div>
+
+        <div id="hfa-list" class="stack-sm"></div>
+        <button id="hfa-show-more-btn" type="button" class="btn btn-outline btn-full hidden">Daha Fazla Göster</button>
+      </section>
+
+      <!-- ==================== 5. KAYITLAR ==================== -->
+      <section id="view-kayitlar" class="tab-view">
+        <div class="card stack-md">
+          <div class="row-between">
+            <div>
+              <h2 class="section-title" style="margin-top:0;">Kayıtlı Denetimler</h2>
+              <p class="muted-xs">Tüm veriler telefonunuzda saklanır</p>
+            </div>
+            <button id="export-csv-btn" type="button" class="btn btn-primary btn-sm">
+              <svg class="icon icon-xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              <span>CSV İndir</span>
+            </button>
+          </div>
+
+          <div class="segmented seg-4">
+            <button type="button" data-rec-filter="all" class="seg-btn rec-filter-btn active">Tümü</button>
+            <button type="button" data-rec-filter="labeled" class="seg-btn rec-filter-btn">Etiketli</button>
+            <button type="button" data-rec-filter="unlabeled" class="seg-btn rec-filter-btn">Etiketsiz</button>
+            <button type="button" data-rec-filter="kasa" class="seg-btn rec-filter-btn">Kasa-Raf</button>
+          </div>
+        </div>
+
+        <div id="records-container" class="stack-sm"></div>
+      </section>
+    </main>
+
+    <!-- Alt Navigasyon -->
+    <nav class="bottom-nav">
+      <button type="button" data-tab="home" class="nav-btn active">
+        <span class="nav-pill"><svg class="icon" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+        <span>Ana Sayfa</span>
+      </button>
+      <button type="button" data-tab="etiket" class="nav-btn">
+        <span class="nav-pill"><svg class="icon" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg></span>
+        <span>Etiket</span>
+      </button>
+      <button type="button" data-tab="kasa" class="nav-btn">
+        <span class="nav-pill"><svg class="icon" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg></span>
+        <span>Kasa-Raf</span>
+      </button>
+      <button type="button" data-tab="hfa" class="nav-btn">
+        <span class="nav-pill"><svg class="icon" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></span>
+        <span>HFA</span>
+      </button>
+      <button type="button" data-tab="kayitlar" class="nav-btn">
+        <span class="nav-pill"><svg class="icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+        <span>Kayıtlar</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- HFA Grafik Modalı (100% Çevrimdışı SVG Grafik) -->
+  <div id="hfa-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="row-between" style="align-items:flex-start;">
+        <div>
+          <span id="hm-cat" class="badge badge-sky"></span>
+          <h3 id="hm-title" class="section-title" style="font-size:16px;margin-top:6px;"></h3>
+        </div>
+        <button id="hm-close" type="button" class="modal-close">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div id="hfa-svg-chart" class="chart-box"></div>
+      <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:12px;" class="stack-sm">
+        <div class="field-label" style="margin:0;">Yeni Etiket Fiyatı Gir / Güncelle</div>
+        <div style="display:flex;gap:8px;">
+          <input id="hm-new-price" type="number" step="0.01" min="0" class="input font-bold" placeholder="Yeni fiyat (TL)" />
+          <label class="btn btn-outline" title="Fotoğrafla Oku" style="padding:0 12px;">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            <input id="hm-photo-input" type="file" accept="image/*" capture="environment" class="hidden" />
+          </label>
+          <button id="hm-save-price" type="button" class="btn btn-navy">Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APK Planı Modalı -->
+  <div id="apk-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="row-between" style="align-items:flex-start;">
+        <div>
+          <span class="badge badge-emerald">Android APK Yol Haritası</span>
+          <h3 class="section-title" style="font-size:16px;margin-top:6px;">Bu Tasarımdan APK'ya Geçiş</h3>
+        </div>
+        <button id="apk-close" type="button" class="modal-close">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <ol class="apk-steps">
+        <li><strong>Sıfır İnternet Bağımlılığı:</strong> Tüm stiller, ikonlar ve haftalık fiyat grafiği bu dosyanın içindedir; APK WebView içinde de internet olmadan sorunsuz açılır.</li>
+        <li><strong>Capacitor ile Paketleme:</strong> Bu arayüz <code>Capacitor</code> projesi içine alınıp Android Studio üzerinden doğrudan <code>.apk</code> çıktısı üretilir.</li>
+        <li><strong>Gerçek Kamera + OCR:</strong> <code>@capacitor/camera</code> ve <strong>Google ML Kit Text Recognition</strong> ile raf etiketi ve kasa fişi çevrimdışı okunur.</li>
+        <li><strong>Yerli Üretim Logosu:</strong> Etiket üzerindeki kırmızı logo algılama modeli ile otomatik işaretlenir.</li>
+      </ol>
+      <div class="banner banner-amber">
+        <span>Tasarımı onayladığınızda bilgisayarınızdaki <strong>etiket</strong> klasörüne Capacitor + Android yapısını kurup APK derlemeye geçebiliriz.</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'market_denetim_offline_v1';
+
+    const ICON_TRASH = '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
+    const ICON_X = '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+
+    const SAMPLE_LABELED = [
+      { brand: 'Sütaş', product: 'Tam Yağlı Süt 1 L', price: 42.50, changeDate: '2026-12-18', unitPrice: 42.50, unitType: 'litre', origin: 'Türkiye', domestic: true, note: 'Etiket ve yerli üretim logosu mevcut' },
+      { brand: 'Çaykur', product: 'Rize Turist Çayı 1000 g', price: 215.00, changeDate: '2026-12-12', unitPrice: 215.00, unitType: 'kg', origin: 'Türkiye', domestic: true, note: 'Birim fiyat doğru' },
+      { brand: 'Yudum', product: 'Ayçiçek Yağı 5 L', price: 389.90, changeDate: '2026-12-19', unitPrice: 77.98, unitType: 'litre', origin: 'Türkiye', domestic: true, note: 'Fiyat değişim tarihi güncel' },
+      { brand: 'Barilla', product: 'Spaghetti Makarna 500 g', price: 44.00, changeDate: '2026-12-10', unitPrice: 88.00, unitType: 'kg', origin: 'Türkiye', domestic: true, note: 'Standart etiket' }
+    ];
+
+    const SAMPLE_UNLABELED = [
+      { brand: 'Ülker', product: 'Çikolatalı Gofret 36 g', note: 'Rafta fiyat etiketi bulunamadı' },
+      { brand: 'Pınar', product: 'Krem Peynir 200 g', note: 'Soğuk dolap rafında etiket eksik' },
+      { brand: 'Eti', product: 'Burçak Bisküvi 131 g', note: 'Ürün önü etiketsiz' }
+    ];
+
+    const KASA_DEMO_ITEMS = [
+      { id: 'k1', name: 'Sütaş Tam Yağlı Süt 1 L', shelfPrice: 42.50, receiptPrice: 42.50 },
+      { id: 'k2', name: 'Çaykur Rize Çayı 1 kg', shelfPrice: 215.00, receiptPrice: 234.00 },
+      { id: 'k3', name: 'Yudum Ayçiçek Yağı 5 L', shelfPrice: 389.90, receiptPrice: 389.90 },
+      { id: 'k4', name: 'Tariş Zeytinyağı 1 L', shelfPrice: 295.00, receiptPrice: 314.00 },
+      { id: 'k5', name: 'Torku Toz Şeker 5 kg', shelfPrice: 184.50, receiptPrice: 184.50 },
+      { id: 'k6', name: 'Söke Buğday Unu 2 kg', shelfPrice: 58.00, receiptPrice: 64.50 },
+      { id: 'k7', name: 'Pınar Beyaz Peynir 500 g', shelfPrice: 129.90, receiptPrice: 129.90 },
+      { id: 'k8', name: 'Eti Burçak 131 g', shelfPrice: 22.00, receiptPrice: 22.00 },
+      { id: 'k9', name: 'Barilla Spaghetti 500 g', shelfPrice: 44.00, receiptPrice: 49.50 },
+      { id: 'k10', name: 'Fairy Bulaşık Deterjanı 650 ml', shelfPrice: 89.00, receiptPrice: 89.00 }
+    ];
+
+    const HFA_CATEGORIES = [
+      { name: 'Süt & Kahvaltılık', items: ['Tam Yağlı Süt 1 L', 'Yarım Yağlı Süt 1 L', 'Yoğurt 1 kg', 'Süzme Yoğurt 500 g', 'Beyaz Peynir 500 g', 'Kaşar Peynir 400 g', 'Tereyağı 500 g', 'Yumurta 15li', 'Yumurta 30lu', 'Zeytin Siyah 500 g', 'Zeytin Yeşil 400 g', 'Labne 200 g', 'Krem Peynir 200 g', 'Bal Çiçek 460 g', 'Reçel Çilek 380 g', 'Tahin 300 g', 'Pekmez Üzüm 400 g', 'Lor Peyniri 500 g', 'Ayran 1 L', 'Kefir 1 L'] },
+      { name: 'Temel Gıda', items: ['Ayçiçek Yağı 1 L', 'Ayçiçek Yağı 5 L', 'Zeytinyağı Riviera 1 L', 'Zeytinyağı Sızma 1 L', 'Toz Şeker 1 kg', 'Toz Şeker 5 kg', 'Un Buğday 2 kg', 'Un Buğday 5 kg', 'Pirinç Baldo 1 kg', 'Pirinç Osmancık 2 kg', 'Kırmızı Mercimek 1 kg', 'Yeşil Mercimek 1 kg', 'Nohut 1 kg', 'Kuru Fasulye 1 kg', 'Bulgur Pilavlık 1 kg', 'Bulgur Köftelik 1 kg', 'Makarna Spaghetti 500 g', 'Makarna Burgu 500 g', 'Salça Domates 830 g', 'Salça Biber 650 g'] },
+      { name: 'Et & Tavuk', items: ['Piliç Bütün kg', 'Piliç Baget kg', 'Piliç Göğüs kg', 'Piliç Kanat kg', 'Dana Kıyma kg', 'Dana Kuşbaşı kg', 'Dana Sucuk 250 g', 'Hindi Füme 110 g', 'Salam Macar 200 g', 'Sosis 250 g', 'Ton Balığı 2x160 g', 'Piliç Köfte 400 g', 'Dana Kavurma 150 g', 'Tavuk Döner 300 g', 'Piliç Ciğer kg', 'Dana Antrikot kg', 'Piliç But kg', 'Pastırma 100 g', 'Balık Mezgit Donuk 500 g', 'Köfte Kasap 500 g'] },
+      { name: 'Fırın & İçecek', items: ['Ekmek Somun 200 g', 'Tam Buğday Ekmek 400 g', 'Tost Ekmeği 670 g', 'Lavaş 8li', 'Galeta Unu 250 g', 'Rize Çayı 500 g', 'Rize Çayı 1 kg', 'Türk Kahvesi 100 g', 'Türk Kahvesi 250 g', 'Çözünebilir Kahve 100 g', 'Su 5 L', 'Su 1,5 L', 'Maden Suyu 6lı', 'Limonata 1 L', 'Meyve Suyu Portakal 1 L', 'Gazlı İçecek 1,5 L', 'Soğuk Çay 1 L', 'Kakaolu Fındık Kreması 400 g', 'Petibör Bisküvi 400 g', 'Çikolata Sütlü 60 g'] },
+      { name: 'Manav', items: ['Domates kg', 'Salatalık kg', 'Patates kg', 'Kuru Soğan kg', 'Biber Yeşil kg', 'Biber Kapya kg', 'Patlıcan kg', 'Kabak kg', 'Havuç kg', 'Elma Starking kg', 'Portakal kg', 'Mandalina kg', 'Muz İthal kg', 'Limon kg', 'Marul Adet', 'Maydanoz Demet', 'Ispanak kg', 'Lahana kg', 'Karnabahar kg', 'Sarımsak File 250 g'] },
+      { name: 'Temizlik & Hijyen', items: ['Tuvalet Kağıdı 16lı', 'Kağıt Havlu 8li', 'Islak Mendil 90lı', 'Bulaşık Deterjanı 650 ml', 'Bulaşık Makine Tableti 50li', 'Çamaşır Deterjanı Toz 4 kg', 'Çamaşır Deterjanı Sıvı 2 L', 'Yumuşatıcı 1440 ml', 'Çamaşır Suyu 1 L', 'Yüzey Temizleyici 1,5 L', 'Cam Temizleyici 750 ml', 'Sıvı Sabun 400 ml', 'Kalıp Sabun 4lü', 'Şampuan 400 ml', 'Duş Jeli 450 ml', 'Diş Macunu 75 ml', 'Diş Fırçası', 'Bebek Bezi 30lu', 'Hijyenik Ped 16lı', 'Çöp Poşeti Orta Boy'] }
+    ];
+
+    function buildInitialHFA() {
+      const list = [];
+      let idx = 1;
+      const basePrices = [42.5, 39.0, 56.0, 68.0, 129.0, 118.0, 215.0, 74.0, 138.0, 92.0];
+      HFA_CATEGORIES.forEach((cat) => {
+        cat.items.forEach((itemName) => {
+          const base = Number((basePrices[(idx * 3) % basePrices.length] + (idx % 7) * 8.5).toFixed(2));
+          let jump = 0.015;
+          if (idx % 13 === 0) jump = 0.16;
+          else if (idx % 17 === 0) jump = 0.125;
+          else if (idx % 9 === 0) jump = 0.06;
+          else if (idx % 5 === 0) jump = -0.025;
+          list.push({
+            id: 'hfa-' + idx,
+            code: 'U-' + String(idx).padStart(3, '0'),
+            category: cat.name,
+            name: itemName,
+            history: {
+              '49': Number((base * 0.96).toFixed(2)),
+              '50': Number((base * 0.98).toFixed(2)),
+              '51': base,
+              '52': Number((base * (1 + jump)).toFixed(2))
+            },
+            lastDay: idx % 2 === 0 ? 'Pazartesi' : 'Perşembe'
+          });
+          idx++;
+        });
+      });
+      return list;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.hfaItems) && parsed.hfaItems.length >= 100) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return {
+        records: [
+          {
+            id: 'rec-demo-1',
+            type: 'labeled',
+            brand: 'Sütaş',
+            product: 'Tam Yağlı Süt 1 L',
+            price: 42.50,
+            changeDate: '2026-12-18',
+            unitPrice: 42.50,
+            unitType: 'litre',
+            origin: 'Türkiye',
+            domestic: true,
+            note: 'Örnek kayıt — etiket tam',
+            createdAt: '2026-12-21T10:15:00'
+          },
+          {
+            id: 'rec-demo-2',
+            type: 'unlabeled',
+            brand: 'Ülker',
+            product: 'Çikolatalı Gofret 36 g',
+            price: null,
+            note: 'Örnek kayıt — rafta etiket yok',
+            createdAt: '2026-12-21T10:22:00'
+          }
+        ],
+        kasaItems: [],
+        kasaCompared: false,
+        hfaItems: buildInitialHFA(),
+        hfaThreshold: 10
+      };
+    }
+
+    let state = loadState();
+    let etiketMode = 'labeled';
+    let sampleCursor = 0;
+    let recFilter = 'all';
+    let hfaCatFilter = 'Tümü';
+    let hfaOnlyRisk = false;
+    let hfaVisibleLimit = 20;
+    let activeHfaId = null;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function fmtTL(val) {
+      if (val === null || val === undefined || isNaN(val)) return '-';
+      return Number(val).toFixed(2).replace('.', ',') + ' TL';
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast toast-' + type;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 260);
+      }, 2200);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach((v) => v.classList.remove('active'));
+      const target = document.getElementById('view-' + tabId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      const titles = {
+        home: 'Etiket · Kasa-Raf · HFA Takip',
+        etiket: '1. Modül — Etiket & Etiketsiz Okuma',
+        kasa: '2. Modül — Raf ve Kasa Fişi',
+        hfa: '3. Modül — 100+ Ürün Fiyat Takibi',
+        kayitlar: 'Kayıtlı Denetimler & CSV'
+      };
+      document.getElementById('header-subtitle').textContent = titles[tabId] || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderAll();
+    }
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll('[data-go-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.goTab));
+    });
+
+    // Etiket Mode
+    function setEtiketMode(mode) {
+      etiketMode = mode;
+      const isLabeled = mode === 'labeled';
+      document.getElementById('mode-labeled-btn').className = isLabeled ? 'seg-btn active' : 'seg-btn';
+      document.getElementById('mode-unlabeled-btn').className = !isLabeled ? 'seg-btn active-amber' : 'seg-btn';
+      document.getElementById('labeled-only-fields').classList.toggle('hidden', !isLabeled);
+      document.getElementById('unlabeled-banner').classList.toggle('hidden', isLabeled);
+      const badge = document.getElementById('etiket-mode-badge');
+      badge.textContent = isLabeled ? 'Etiketli' : 'Etiketsiz';
+      badge.className = isLabeled ? 'badge badge-sky' : 'badge badge-amber';
+      document.getElementById('etiket-camera-title').textContent = isLabeled ? 'Raf Etiketinin Fotoğrafını Çek' : 'Etiketsiz Ürünün Fotoğrafını Çek';
+      document.getElementById('etiket-camera-desc').textContent = isLabeled
+        ? 'Fiyat, değişim tarihi, birim fiyat, menşei ve yerli üretim logosu okunur'
+        : 'Ürün üzerindeki marka ve isim okunur, kayıt etiketsiz işaretlenir';
+    }
+    document.getElementById('mode-labeled-btn').addEventListener('click', () => setEtiketMode('labeled'));
+    document.getElementById('mode-unlabeled-btn').addEventListener('click', () => setEtiketMode('unlabeled'));
+
+    function populateEtiketFormFromSample(imgUrl) {
+      document.getElementById('etiket-empty-state').classList.add('hidden');
+      document.getElementById('etiket-preview-state').classList.remove('hidden');
+      const imgEl = document.getElementById('etiket-preview-img');
+      const sampleCard = document.getElementById('etiket-sample-card');
+      const scanLine = document.getElementById('etiket-scan-line');
+      const statusEl = document.getElementById('etiket-ocr-status');
+
+      const dataList = etiketMode === 'labeled' ? SAMPLE_LABELED : SAMPLE_UNLABELED;
+      const sample = dataList[sampleCursor % dataList.length];
+      sampleCursor++;
+
+      if (imgUrl) {
+        imgEl.src = imgUrl;
+        imgEl.classList.remove('hidden');
+        sampleCard.classList.add('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+        sampleCard.classList.remove('hidden');
+        if (etiketMode === 'labeled') {
+          sampleCard.innerHTML =
+            '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">' +
+              '<div>' +
+                '<div style="font-size:11px;font-weight:800;color:#475569;text-transform:uppercase;">' + sample.brand + '</div>' +
+                '<div style="font-size:16px;font-weight:800;color:#0F172A;">' + sample.product + '</div>' +
+                '<div style="font-size:11px;color:#334155;margin-top:4px;">Birim: ' + fmtTL(sample.unitPrice) + ' / ' + sample.unitType + '</div>' +
+                '<div style="font-size:11px;color:#334155;">Tarih: ' + sample.changeDate + ' · Menşei: ' + sample.origin + '</div>' +
+              '</div>' +
+              '<div style="text-align:right;flex-shrink:0;">' +
+                '<div style="font-size:22px;font-weight:900;color:#0F172A;">' + sample.price.toFixed(2).replace('.', ',') + ' ₺</div>' +
+                (sample.domestic ? '<span style="display:inline-block;margin-top:4px;font-size:10px;font-weight:800;background:#DC2626;color:#FFF;padding:2px 6px;border-radius:4px;">YERLİ ÜRETİM</span>' : '') +
+              '</div>' +
+            '</div>';
+        } else {
+          sampleCard.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<div>' +
+                '<span style="font-size:10px;font-weight:800;background:#D97706;color:#FFF;padding:2px 7px;border-radius:4px;">ETİKETSİZ ÜRÜN</span>' +
+                '<div style="font-size:18px;font-weight:800;margin-top:5px;">' + sample.brand + '</div>' +
+                '<div style="font-size:13px;font-weight:600;color:#334155;">' + sample.product + '</div>' +
+              '</div>' +
+              '<div style="font-size:32px;font-weight:900;color:#D97706;">?</div>' +
+            '</div>';
+        }
+      }
+
+      scanLine.classList.remove('hidden');
+      statusEl.style.color = '#0284C7';
+      statusEl.textContent = 'Fotoğraf okunuyor (OCR simülasyonu)...';
+
+      setTimeout(() => {
+        scanLine.classList.add('hidden');
+        document.getElementById('f-brand').value = sample.brand;
+        document.getElementById('f-product').value = sample.product;
+        document.getElementById('f-note').value = sample.note || '';
+        if (etiketMode === 'labeled') {
+          document.getElementById('f-price').value = sample.price;
+          document.getElementById('f-change-date').value = sample.changeDate;
+          document.getElementById('f-unit-price').value = sample.unitPrice;
+          document.getElementById('f-unit-type').value = sample.unitType;
+          document.getElementById('f-origin').value = sample.origin;
+          document.getElementById('f-domestic-logo').checked = !!sample.domestic;
+        }
+        statusEl.style.color = '#059669';
+        statusEl.textContent = 'Alanlar otomatik dolduruldu';
+        showToast('Örnek OCR verisi kutulara aktarıldı', 'success');
+      }, 900);
+    }
+
+    document.getElementById('etiket-sample-btn').addEventListener('click', () => populateEtiketFormFromSample(null));
+    document.getElementById('etiket-file-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => populateEtiketFormFromSample(ev.target.result);
+      reader.readAsDataURL(file);
+    });
+
+    function resetEtiketPhoto() {
+      document.getElementById('etiket-empty-state').classList.remove('hidden');
+      document.getElementById('etiket-preview-state').classList.add('hidden');
+      document.getElementById('etiket-file-input').value = '';
+      const rawBox = document.getElementById('etiket-ocr-raw'); if (rawBox) { rawBox.textContent = ''; rawBox.classList.add('hidden'); }
+    }
+    document.getElementById('etiket-reset-photo').addEventListener('click', resetEtiketPhoto);
+    document.getElementById('etiket-clear-btn').addEventListener('click', () => {
+      document.getElementById('etiket-form').reset();
+      resetEtiketPhoto();
+    });
+
+    document.getElementById('etiket-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const brand = document.getElementById('f-brand').value.trim();
+      const product = document.getElementById('f-product').value.trim();
+      if (!brand || !product) {
+        showToast('Marka ve ürün adı zorunludur', 'error');
+        return;
+      }
+      state.records.unshift({
+        id: 'rec-' + Date.now(),
+        type: etiketMode,
+        brand,
+        product,
+        price: etiketMode === 'labeled' ? (parseFloat(document.getElementById('f-price').value) || 0) : null,
+        changeDate: etiketMode === 'labeled' ? document.getElementById('f-change-date').value : null,
+        unitPrice: etiketMode === 'labeled' ? (parseFloat(document.getElementById('f-unit-price').value) || 0) : null,
+        unitType: etiketMode === 'labeled' ? document.getElementById('f-unit-type').value : null,
+        origin: etiketMode === 'labeled' ? document.getElementById('f-origin').value.trim() : null,
+        domestic: etiketMode === 'labeled' ? document.getElementById('f-domestic-logo').checked : false,
+        note: document.getElementById('f-note').value.trim(),
+        market: document.getElementById('global-market-name').value.trim(),
+        createdAt: new Date().toISOString()
+      });
+      saveState();
+      document.getElementById('etiket-form').reset();
+      resetEtiketPhoto();
+      showToast(etiketMode === 'labeled' ? 'Etiket kaydı eklendi' : 'Etiketsiz ürün kaydedildi', 'success');
+      renderAll();
+    });
+
+    // Kasa-Raf
+    document.getElementById('kasa-load-demo-btn').addEventListener('click', () => {
+      state.kasaItems = KASA_DEMO_ITEMS.map((item) => ({ ...item }));
+      state.kasaCompared = false;
+      saveState();
+      showToast('10 örnek raf ürünü yüklendi', 'info');
+      renderKasa();
+    });
+    document.getElementById('kasa-shelf-file').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      files.forEach((f, i) => {
+        const s = KASA_DEMO_ITEMS[(state.kasaItems.length + i) % KASA_DEMO_ITEMS.length];
+        state.kasaItems.push({ id: 'k-' + Date.now() + '-' + i, name: s.name, shelfPrice: s.shelfPrice, receiptPrice: s.receiptPrice });
+      });
+      state.kasaCompared = false;
+      e.target.value = '';
+      saveState();
+      showToast(files.length + ' raf fotoğrafı eklendi', 'success');
+      renderKasa();
+    });
+    document.getElementById('kasa-add-manual-btn').addEventListener('click', () => {
+      document.getElementById('kasa-manual-box').classList.toggle('hidden');
+    });
+    document.getElementById('kasa-m-save').addEventListener('click', () => {
+      const name = document.getElementById('kasa-m-name').value.trim();
+      const price = parseFloat(document.getElementById('kasa-m-price').value);
+      if (!name || isNaN(price) || price <= 0) {
+        showToast('Geçerli ürün adı ve fiyat girin', 'error');
+        return;
+      }
+      state.kasaItems.push({ id: 'k-' + Date.now(), name, shelfPrice: price, receiptPrice: price });
+      document.getElementById('kasa-m-name').value = '';
+      document.getElementById('kasa-m-price').value = '';
+      document.getElementById('kasa-manual-box').classList.add('hidden');
+      state.kasaCompared = false;
+      saveState();
+      renderKasa();
+    });
+    document.getElementById('kasa-receipt-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('kasa-receipt-img').src = ev.target.result;
+        document.getElementById('kasa-receipt-preview').classList.remove('hidden');
+        if (state.kasaItems.length > 0) {
+          state.kasaCompared = true;
+          showToast('Fiş okundu ve karşılaştırıldı', 'success');
+        } else {
+          showToast('Fiş yüklendi, şimdi raf ürünlerini ekleyin', 'info');
+        }
+        saveState();
+        renderKasa();
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('kasa-compare-btn').addEventListener('click', () => {
+      if (state.kasaItems.length === 0) {
+        showToast('Önce raf ürünü ekleyin veya 10 Ürün Demo yükleyin', 'warn');
+        return;
+      }
+      state.kasaCompared = true;
+      saveState();
+      showToast('Karşılaştırma tamamlandı', 'success');
+      renderKasa();
+    });
+    document.getElementById('kasa-reset-btn').addEventListener('click', () => {
+      state.kasaItems = [];
+      state.kasaCompared = false;
+      document.getElementById('kasa-receipt-preview').classList.add('hidden');
+      saveState();
+      renderKasa();
+      showToast('Oturum sıfırlandı', 'info');
+    });
+    document.getElementById('kasa-save-report-btn').addEventListener('click', () => {
+      const mismatches = state.kasaItems.filter((it) => Math.abs(it.receiptPrice - it.shelfPrice) > 0.009);
+      const totalDiff = state.kasaItems.reduce((acc, it) => acc + (it.receiptPrice - it.shelfPrice), 0);
+      state.records.unshift({
+        id: 'kasa-rep-' + Date.now(),
+        type: 'kasa',
+        brand: 'Kasa-Raf Raporu',
+        product: state.kasaItems.length + ' Ürün (' + mismatches.length + ' uyumsuz)',
+        price: Number(totalDiff.toFixed(2)),
+        note: mismatches.map((m) => m.name + ': +' + (m.receiptPrice - m.shelfPrice).toFixed(2) + ' TL').join('; ') || 'Tüm ürünler uyumlu',
+        market: document.getElementById('global-market-name').value.trim(),
+        createdAt: new Date().toISOString()
+      });
+      saveState();
+      showToast('Rapor Kayıtlar sekmesine eklendi', 'success');
+      renderAll();
+    });
+
+    function renderKasa() {
+      document.getElementById('kasa-item-count').textContent = state.kasaItems.length;
+      const listEl = document.getElementById('kasa-shelf-list');
+      if (state.kasaItems.length === 0) {
+        listEl.innerHTML = '<div class="empty-box">Henüz raf ürünü eklenmedi. Kamera ile ekleyin veya "10 Ürün Demo" düğmesine dokunun.</div>';
+      } else {
+        listEl.innerHTML = state.kasaItems.map((it, idx) =>
+          '<div class="list-item-soft">' +
+            '<span class="index-pill">' + (idx + 1) + '</span>' +
+            '<div class="item-main">' +
+              '<div class="item-title">' + it.name + '</div>' +
+              '<div class="kasa-inline-inputs">' +
+                '<label>Raf: <input data-k-id="' + it.id + '" data-k-field="shelfPrice" type="number" step="0.01" value="' + it.shelfPrice + '" class="kasa-edit-input" /></label>' +
+                '<label>Kasa: <input data-k-id="' + it.id + '" data-k-field="receiptPrice" type="number" step="0.01" value="' + it.receiptPrice + '" class="kasa-edit-input" style="color:#0284C7;" /></label>' +
+              '</div>' +
+            '</div>' +
+            '<button data-k-del="' + it.id + '" type="button" class="icon-del-btn kasa-del-btn">' + ICON_X + '</button>' +
+          '</div>'
+        ).join('');
+
+        listEl.querySelectorAll('.kasa-edit-input').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const item = state.kasaItems.find((x) => x.id === e.target.dataset.kId);
+            const val = parseFloat(e.target.value);
+            if (item && !isNaN(val) && val >= 0) {
+              item[e.target.dataset.kField] = val;
+              saveState();
+              if (state.kasaCompared) renderKasa();
+            }
+          });
+        });
+        listEl.querySelectorAll('.kasa-del-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            state.kasaItems = state.kasaItems.filter((x) => x.id !== e.currentTarget.dataset.kDel);
+            saveState();
+            renderKasa();
+          });
+        });
+      }
+
+      const panel = document.getElementById('kasa-result-panel');
+      if (!state.kasaCompared || state.kasaItems.length === 0) {
+        panel.classList.add('hidden');
+      } else {
+        panel.classList.remove('hidden');
+        let mismatch = 0;
+        let diffSum = 0;
+        const rowsHtml = state.kasaItems.map((it) => {
+          const diff = it.receiptPrice - it.shelfPrice;
+          const pct = it.shelfPrice > 0 ? (diff / it.shelfPrice) * 100 : 0;
+          diffSum += diff;
+          let badge = '<span class="badge badge-emerald">Uyumlu</span>';
+          let cls = 'list-item';
+          if (diff > 0.009) {
+            mismatch++;
+            badge = '<span class="badge badge-rose">+' + diff.toFixed(2).replace('.', ',') + ' TL (%' + pct.toFixed(1).replace('.', ',') + ' artış)</span>';
+            cls = 'list-item list-item-risk';
+          } else if (diff < -0.009) {
+            badge = '<span class="badge badge-sky">' + diff.toFixed(2).replace('.', ',') + ' TL ucuz</span>';
+          }
+          return '<div class="' + cls + '" style="flex-wrap:wrap;">' +
+            '<div class="item-main">' +
+              '<div class="item-title">' + it.name + '</div>' +
+              '<div class="item-meta">Raf: <strong>' + fmtTL(it.shelfPrice) + '</strong> → Kasa: <strong>' + fmtTL(it.receiptPrice) + '</strong></div>' +
+            '</div>' +
+            badge +
+          '</div>';
+        }).join('');
+        document.getElementById('kr-total').textContent = state.kasaItems.length;
+        document.getElementById('kr-mismatch').textContent = mismatch;
+        document.getElementById('kr-diff-sum').textContent = (diffSum > 0 ? '+' : '') + diffSum.toFixed(2).replace('.', ',') + ' TL';
+        document.getElementById('kasa-compare-table').innerHTML = rowsHtml;
+      }
+    }
+
+    // HFA
+    function getHfaMetrics(item) {
+      const week = document.getElementById('hfa-week-select').value;
+      const prevWeek = String(Number(week) - 1);
+      const curr = item.history[week] !== undefined ? item.history[week] : item.history['52'];
+      const prev = item.history[prevWeek] !== undefined ? item.history[prevWeek] : item.history['51'];
+      const diff = curr - prev;
+      const pct = prev > 0 ? (diff / prev) * 100 : 0;
+      return { curr, prev, diff, pct, isRisk: pct >= state.hfaThreshold };
+    }
+
+    function renderHfaCategories() {
+      const cats = ['Tümü'].concat(HFA_CATEGORIES.map((c) => c.name));
+      const container = document.getElementById('hfa-cat-pills');
+      container.innerHTML = cats.map((c) =>
+        '<button type="button" data-cat="' + c + '" class="pill-btn hfa-cat-btn' + (c === hfaCatFilter ? ' active' : '') + '">' + c + '</button>'
+      ).join('');
+      container.querySelectorAll('.hfa-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          hfaCatFilter = btn.dataset.cat;
+          hfaVisibleLimit = 20;
+          renderHFA();
+        });
+      });
+    }
+
+    function renderHFA() {
+      renderHfaCategories();
+      const q = document.getElementById('hfa-search').value.trim().toLowerCase();
+      const allMetrics = state.hfaItems.map((it) => ({ item: it, m: getHfaMetrics(it) }));
+      const flaggedCount = allMetrics.filter((x) => x.m.isRisk).length;
+      const avgPct = allMetrics.length ? allMetrics.reduce((a, b) => a + b.m.pct, 0) / allMetrics.length : 0;
+
+      document.getElementById('hfa-sum-count').textContent = state.hfaItems.length;
+      document.getElementById('hfa-sum-flagged').textContent = flaggedCount;
+      document.getElementById('hfa-sum-avg').textContent = (avgPct >= 0 ? '+' : '') + avgPct.toFixed(1).replace('.', ',') + '%';
+
+      let filtered = allMetrics.filter(({ item, m }) => {
+        if (hfaCatFilter !== 'Tümü' && item.category !== hfaCatFilter) return false;
+        if (hfaOnlyRisk && !m.isRisk) return false;
+        if (q && item.name.toLowerCase().indexOf(q) === -1 && item.code.toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+      filtered.sort((a, b) => b.m.pct - a.m.pct);
+
+      const shown = filtered.slice(0, hfaVisibleLimit);
+      const listEl = document.getElementById('hfa-list');
+      if (shown.length === 0) {
+        listEl.innerHTML = '<div class="empty-box">Filtreye uygun ürün bulunamadı.</div>';
+      } else {
+        listEl.innerHTML = shown.map(({ item, m }) => {
+          const pctStr = (m.pct > 0 ? '+' : '') + m.pct.toFixed(1).replace('.', ',') + '%';
+          const badge = m.isRisk
+            ? '<span class="badge badge-rose">' + pctStr + ' Risk</span>'
+            : (m.pct > 0.1
+              ? '<span class="badge badge-amber">' + pctStr + '</span>'
+              : '<span class="badge badge-emerald">' + pctStr + '</span>');
+          return '<button type="button" data-hfa-id="' + item.id + '" class="hfa-row hfa-row-btn' + (m.isRisk ? ' risk' : '') + '">' +
+            '<div class="item-main">' +
+              '<div style="display:flex;align-items:center;gap:6px;">' +
+                '<span class="muted-2xs font-bold">' + item.code + '</span>' +
+                '<span class="badge badge-sky" style="font-size:10px;padding:2px 6px;">' + item.category + '</span>' +
+              '</div>' +
+              '<div class="item-title" style="margin-top:4px;">' + item.name + '</div>' +
+              '<div class="item-meta">Önceki: ' + fmtTL(m.prev) + ' → <strong>' + fmtTL(m.curr) + '</strong></div>' +
+            '</div>' +
+            '<div style="text-align:right;flex-shrink:0;">' +
+              badge +
+              '<div class="muted-2xs" style="margin-top:4px;">' + item.lastDay + '</div>' +
+            '</div>' +
+          '</button>';
+        }).join('');
+        listEl.querySelectorAll('.hfa-row-btn').forEach((btn) => {
+          btn.addEventListener('click', () => openHfaModal(btn.dataset.hfaId));
+        });
+      }
+
+      const moreBtn = document.getElementById('hfa-show-more-btn');
+      if (filtered.length > hfaVisibleLimit) {
+        moreBtn.classList.remove('hidden');
+        moreBtn.textContent = 'Daha Fazla Göster (' + (filtered.length - hfaVisibleLimit) + ' ürün daha)';
+      } else {
+        moreBtn.classList.add('hidden');
+      }
+    }
+
+    function renderSvgLineChart(values, labels) {
+      const w = 360, h = 180;
+      const padL = 48, padR = 20, padT = 24, padB = 32;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const minV = Math.min.apply(null, values);
+      const maxV = Math.max.apply(null, values);
+      const span = (maxV - minV) || (maxV * 0.1) || 1;
+      const yMin = Math.max(0, minV - span * 0.25);
+      const yMax = maxV + span * 0.25;
+      const range = yMax - yMin || 1;
+
+      const pts = values.map((v, i) => {
+        const x = padL + (plotW * i) / (values.length - 1);
+        const y = padT + plotH - ((v - yMin) / range) * plotH;
+        return { x, y, v, lbl: labels[i] };
+      });
+      const poly = pts.map((p) => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+      const area = padL + ',' + (padT + plotH) + ' ' + poly + ' ' + (padL + plotW) + ',' + (padT + plotH);
+
+      let grid = '';
+      for (let i = 0; i <= 2; i++) {
+        const gy = padT + (plotH * i) / 2;
+        const gv = yMax - (range * i) / 2;
+        grid += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (padL + plotW) + '" y2="' + gy + '" stroke="#E2E8F0" stroke-dasharray="3,3" />';
+        grid += '<text x="' + (padL - 6) + '" y="' + (gy + 4) + '" text-anchor="end" font-size="10" fill="#64748B">' + gv.toFixed(0) + '₺</text>';
+      }
+
+      let dots = pts.map((p) =>
+        '<circle cx="' + p.x + '" cy="' + p.y + '" r="5" fill="#0F172A" stroke="#FFFFFF" stroke-width="2" />' +
+        '<text x="' + p.x + '" y="' + (p.y - 10) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#0284C7">' + p.v.toFixed(1).replace('.', ',') + '</text>' +
+        '<text x="' + p.x + '" y="' + (h - 10) + '" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">' + p.lbl + '</text>'
+      ).join('');
+
+      return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;display:block;">' +
+        grid +
+        '<polygon points="' + area + '" fill="rgba(2,132,199,0.12)" />' +
+        '<polyline points="' + poly + '" fill="none" stroke="#0284C7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />' +
+        dots +
+      '</svg>';
+    }
+
+    function openHfaModal(id) {
+      const item = state.hfaItems.find((x) => x.id === id);
+      if (!item) return;
+      activeHfaId = id;
+      document.getElementById('hm-cat').textContent = item.code + ' · ' + item.category;
+      document.getElementById('hm-title').textContent = item.name;
+      const week = document.getElementById('hfa-week-select').value;
+      document.getElementById('hm-new-price').value = item.history[week] !== undefined ? item.history[week] : item.history['52'];
+      document.getElementById('hfa-svg-chart').innerHTML = renderSvgLineChart(
+        [item.history['49'], item.history['50'], item.history['51'], item.history['52']],
+        ['49. Hft', '50. Hft', '51. Hft', '52. Hft']
+      );
+      document.getElementById('hfa-modal').classList.add('open');
+    }
+
+    document.getElementById('hm-close').addEventListener('click', () => {
+      document.getElementById('hfa-modal').classList.remove('open');
+    });
+    document.getElementById('hm-photo-input').addEventListener('change', (e) => {
+      if (!e.target.files || !e.target.files[0]) return;
+      const item = state.hfaItems.find((x) => x.id === activeHfaId);
+      if (!item) return;
+      document.getElementById('hm-new-price').value = (item.history['52'] * 1.08).toFixed(2);
+      showToast('Fotoğraftan örnek fiyat okundu', 'info');
+    });
+    document.getElementById('hm-save-price').addEventListener('click', () => {
+      const item = state.hfaItems.find((x) => x.id === activeHfaId);
+      const val = parseFloat(document.getElementById('hm-new-price').value);
+      if (!item || isNaN(val) || val <= 0) {
+        showToast('Geçerli fiyat girin', 'error');
+        return;
+      }
+      const week = document.getElementById('hfa-week-select').value;
+      const day = document.getElementById('hfa-day-select').value;
+      item.history[week] = val;
+      item.lastDay = day;
+      saveState();
+      document.getElementById('hfa-modal').classList.remove('open');
+      showToast(item.name + ' güncellendi', 'success');
+      renderAll();
+    });
+
+    document.getElementById('hfa-threshold-input').addEventListener('change', (e) => {
+      const v = parseFloat(e.target.value);
+      if (!isNaN(v) && v >= 1 && v <= 100) {
+        state.hfaThreshold = v;
+        saveState();
+        renderAll();
+      }
+    });
+    document.getElementById('hfa-week-select').addEventListener('change', renderHFA);
+    document.getElementById('hfa-search').addEventListener('input', renderHFA);
+    document.getElementById('hfa-show-more-btn').addEventListener('click', () => {
+      hfaVisibleLimit += 30;
+      renderHFA();
+    });
+    document.getElementById('hfa-risk-filter-btn').addEventListener('click', (e) => {
+      hfaOnlyRisk = !hfaOnlyRisk;
+      e.currentTarget.className = hfaOnlyRisk ? 'btn btn-rose-solid' : 'btn btn-rose-soft';
+      renderHFA();
+    });
+
+    // Kayıtlar & CSV
+    document.querySelectorAll('.rec-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        recFilter = btn.dataset.recFilter;
+        document.querySelectorAll('.rec-filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderRecords();
+      });
+    });
+
+    function buildRecordCard(r) {
+      const badge = r.type === 'labeled'
+        ? '<span class="badge badge-sky">Etiketli</span>'
+        : (r.type === 'unlabeled'
+          ? '<span class="badge badge-amber">Etiketsiz</span>'
+          : '<span class="badge badge-emerald">Kasa-Raf</span>');
+      const details = r.type === 'labeled'
+        ? (fmtTL(r.price) + ' · Birim: ' + fmtTL(r.unitPrice) + '/' + r.unitType + ' · ' + (r.origin || '-') + (r.domestic ? ' · Yerli Üretim' : ''))
+        : (r.type === 'unlabeled' ? 'Raf etiketi eksik olarak işaretlendi' : ('Toplam Fark: ' + (r.price > 0 ? '+' : '') + fmtTL(r.price)));
+      return '<div class="list-item" style="align-items:flex-start;">' +
+        '<div class="item-main">' +
+          '<div style="display:flex;align-items:center;gap:6px;">' + badge + '<span class="muted-2xs font-bold">' + r.brand + '</span></div>' +
+          '<div class="item-title" style="margin-top:5px;">' + r.product + '</div>' +
+          '<div class="item-meta">' + details + '</div>' +
+          (r.note ? '<div class="muted-2xs" style="margin-top:3px;color:#94A3B8;">' + r.note + '</div>' : '') +
+        '</div>' +
+        '<button type="button" data-del-rec="' + r.id + '" class="icon-del-btn del-rec-btn">' + ICON_TRASH + '</button>' +
+      '</div>';
+    }
+
+    function renderRecords() {
+      const filtered = state.records.filter((r) => recFilter === 'all' || r.type === recFilter);
+      const container = document.getElementById('records-container');
+      container.innerHTML = filtered.length ? filtered.map(buildRecordCard).join('') : '<div class="empty-box">Bu filtrede kayıt bulunmuyor.</div>';
+      container.querySelectorAll('.del-rec-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.records = state.records.filter((x) => x.id !== btn.dataset.delRec);
+          saveState();
+          renderAll();
+        });
+      });
+
+      const recentEl = document.getElementById('etiket-recent-list');
+      const labelRecs = state.records.filter((r) => r.type === 'labeled' || r.type === 'unlabeled').slice(0, 3);
+      recentEl.innerHTML = labelRecs.length ? labelRecs.map(buildRecordCard).join('') : '<div class="empty-box">Henüz etiket kaydı eklenmedi.</div>';
+      recentEl.querySelectorAll('.del-rec-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.records = state.records.filter((x) => x.id !== btn.dataset.delRec);
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      const header = ['Tur', 'Marka', 'Urun', 'Fiyat', 'DegisimTarihi', 'BirimFiyat', 'Birim', 'Mensei', 'YerliLogo', 'Not', 'Tarih'];
+      const rows = state.records.map((r) => [
+        r.type, r.brand, r.product, r.price ?? '', r.changeDate ?? '', r.unitPrice ?? '', r.unitType ?? '', r.origin ?? '', r.domestic ? 'Var' : 'Yok', r.note ?? '', r.createdAt
+      ].map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(','));
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'market-denetim-kayitlari.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV dosyası indirildi', 'success');
+    });
+
+    // APK Modal
+    document.getElementById('btn-apk-info').addEventListener('click', () => {
+      document.getElementById('apk-modal').classList.add('open');
+    });
+    document.getElementById('apk-close').addEventListener('click', () => {
+      document.getElementById('apk-modal').classList.remove('open');
+    });
+
+    function renderStats() {
+      const labelRecs = state.records.filter((r) => r.type === 'labeled' || r.type === 'unlabeled');
+      const unlabeledCount = state.records.filter((r) => r.type === 'unlabeled').length;
+      const shelfMismatch = state.kasaItems.filter((it) => it.receiptPrice - it.shelfPrice > 0.009).length;
+      const hfaRisk = state.hfaItems.filter((it) => getHfaMetrics(it).isRisk).length;
+      document.getElementById('stat-labels-total').textContent = labelRecs.length;
+      document.getElementById('stat-unlabeled').textContent = unlabeledCount + ' etiketsiz';
+      document.getElementById('stat-shelf-count').textContent = state.kasaItems.length;
+      document.getElementById('stat-shelf-diff').textContent = shelfMismatch + ' uyumsuz';
+      document.getElementById('stat-hfa-total').textContent = state.hfaItems.length;
+      document.getElementById('stat-hfa-risk').textContent = hfaRisk;
+      document.getElementById('stat-hfa-threshold').textContent = '≥ %' + state.hfaThreshold + ' artış';
+    }
+
+    function renderAll() {
+      renderStats();
+      renderKasa();
+      renderHFA();
+      renderRecords();
+    }
+
+
+    // ==================== GERÇEK KAMERA & OCR MOTORU ====================
+    let tesseractPromise = null;
+    let camStream = null;
+    let camTarget = 'etiket';
+
+    function loadTesseract() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      if (tesseractPromise) return tesseractPromise;
+      tesseractPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        sc.onload = () => resolve(window.Tesseract);
+        sc.onerror = () => { tesseractPromise = null; reject(new Error('OCR yüklenemedi')); };
+        document.head.appendChild(sc);
+      });
+      return tesseractPromise;
+    }
+
+    function parseTurkishLabelText(raw) {
+      const text = (raw || '').replace(/\r/g, '\n');
+      const lines = text.split('\n').map((l) => l.trim()).filter((l) => l.length > 2);
+      const upper = text.toUpperCase();
+
+      // Fiyatlar (örn. 42,50 veya 215.00 TL)
+      const priceMatches = [];
+      const priceRe = /(\d{1,4}[.,]\d{2})\s*(?:TL|₺)?/gi;
+      let m;
+      while ((m = priceRe.exec(text)) !== null) {
+        const val = parseFloat(m[1].replace(',', '.'));
+        if (!isNaN(val) && val > 0 && val < 50000) priceMatches.push(val);
+      }
+
+      // Tarih (DD.MM.YYYY veya DD/MM/YYYY)
+      let changeDate = '';
+      const dateMatch = text.match(/(\d{2})[.\/-](\d{2})[.\/-](\d{4})/);
+      if (dateMatch) {
+        changeDate = dateMatch[3] + '-' + dateMatch[2] + '-' + dateMatch[1];
+      }
+
+      // Birim fiyat & birim türü
+      let unitType = 'kg';
+      if (/\bL\b|L[İI]TRE|LT\b/i.test(text)) unitType = 'litre';
+      else if (/\bML\b/i.test(text)) unitType = 'ml';
+      else if (/\bGR\b|\bG\b/i.test(text)) unitType = 'g';
+      else if (/ADET|ADT/i.test(text)) unitType = 'adet';
+
+      // Yerli üretim ve menşei
+      const domestic = /YERL[İI]\s*[ÜU]RET[İI]M|T[ÜU]RK[İI]YE/i.test(upper);
+      let origin = domestic ? 'Türkiye' : '';
+      const originMatch = text.match(/MEN[ŞS]E[İI]?\s*[:\-]?\s*([A-ZÇĞİÖŞÜa-zçğıöşü]+)/i);
+      if (originMatch) origin = originMatch[1];
+
+      // En olası fiyat (ana raf fiyatı genellikle ilk veya en büyük fiyat; birim fiyat daha küçük veya yakın)
+      let price = priceMatches.length ? priceMatches[0] : '';
+      let unitPrice = priceMatches.length > 1 ? priceMatches[1] : (price || '');
+
+      const brand = lines[0] ? lines[0].slice(0, 32) : '';
+      const product = lines[1] ? lines[1].slice(0, 48) : (lines[0] ? lines[0].slice(0, 48) : '');
+
+      return { brand, product, price, changeDate, unitPrice, unitType, origin, domestic };
+    }
+
+    async function runRealOCR(imgDataUrl) {
+      document.getElementById('etiket-empty-state').classList.add('hidden');
+      document.getElementById('etiket-preview-state').classList.remove('hidden');
+      const imgEl = document.getElementById('etiket-preview-img');
+      const sampleCard = document.getElementById('etiket-sample-card');
+      const scanLine = document.getElementById('etiket-scan-line');
+      const statusEl = document.getElementById('etiket-ocr-status');
+      const rawEl = document.getElementById('etiket-ocr-raw');
+
+      imgEl.src = imgDataUrl;
+      imgEl.classList.remove('hidden');
+      sampleCard.classList.add('hidden');
+      rawEl.classList.add('hidden');
+      scanLine.classList.remove('hidden');
+      statusEl.style.color = '#0284C7';
+      statusEl.textContent = 'Görsel taranıyor (OCR başlatılıyor)...';
+
+      try {
+        const T = await loadTesseract();
+        statusEl.textContent = 'Yazılar okunuyor (Türkçe OCR)...';
+        const res = await T.recognize(imgDataUrl, 'tur+eng');
+        const text = (res && res.data && res.data.text) ? res.data.text.trim() : '';
+        scanLine.classList.add('hidden');
+
+        if (!text) {
+          statusEl.style.color = '#D97706';
+          statusEl.textContent = 'Metin okunamadı — daha net/yakın çekin veya manuel girin';
+          showToast('Fotoğrafta okunabilir yazı bulunamadı', 'warn');
+          return;
+        }
+
+        rawEl.textContent = text;
+        rawEl.classList.remove('hidden');
+        const parsed = parseTurkishLabelText(text);
+        if (parsed.brand) document.getElementById('f-brand').value = parsed.brand;
+        if (parsed.product) document.getElementById('f-product').value = parsed.product;
+        if (etiketMode === 'labeled') {
+          if (parsed.price) document.getElementById('f-price').value = parsed.price;
+          if (parsed.changeDate) document.getElementById('f-change-date').value = parsed.changeDate;
+          if (parsed.unitPrice) document.getElementById('f-unit-price').value = parsed.unitPrice;
+          document.getElementById('f-unit-type').value = parsed.unitType;
+          if (parsed.origin) document.getElementById('f-origin').value = parsed.origin;
+          document.getElementById('f-domestic-logo').checked = !!parsed.domestic;
+        }
+        statusEl.style.color = '#059669';
+        statusEl.textContent = 'Gerçek OCR okundu — kontrol edip kaydedin';
+        showToast('Etiket metni okundu ve kutular dolduruldu', 'success');
+      } catch (err) {
+        scanLine.classList.add('hidden');
+        statusEl.style.color = '#D97706';
+        statusEl.textContent = 'Çevrimdışı: OCR motoruna ulaşılamadı — manuel girebilirsiniz';
+        showToast('İnternet/OCR erişimi yok. Manuel giriş veya APK ML Kit gerekir.', 'warn');
+      }
+    }
+
+    // Override file input handler to use real OCR
+    const origEtiketInput = document.getElementById('etiket-file-input');
+    const newEtiketInput = origEtiketInput.cloneNode(true);
+    origEtiketInput.parentNode.replaceChild(newEtiketInput, origEtiketInput);
+    newEtiketInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => runRealOCR(ev.target.result);
+      reader.readAsDataURL(file);
+    });
+
+    function stopCameraStream() {
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+      }
+      document.getElementById('camera-modal').classList.remove('open');
+    }
+
+    async function openLiveCamera(target) {
+      camTarget = target || 'etiket';
+      const modal = document.getElementById('camera-modal');
+      const video = document.getElementById('cam-video');
+      const errBox = document.getElementById('cam-error-msg');
+      errBox.classList.add('hidden');
+      modal.classList.add('open');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        errBox.textContent = 'Bu dosya yerel olarak (file://) açıldığı için tarayıcı canlı kamerayı engelledi. "Dosyadan" düğmesiyle veya HTTPS/APK üzerinden deneyin.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        video.srcObject = camStream;
+      } catch (e) {
+        errBox.textContent = 'Kamera izni verilmedi veya bu görünümde kamera engelli. "Dosyadan" düğmesini kullanabilir ya da uygulamayı APK/HTTPS üzerinden açabilirsiniz.';
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('etiket-live-cam-btn').addEventListener('click', () => openLiveCamera('etiket'));
+    document.getElementById('cam-close-btn').addEventListener('click', stopCameraStream);
+    document.getElementById('cam-snap-btn').addEventListener('click', () => {
+      const video = document.getElementById('cam-video');
+      if (!camStream || !video.videoWidth) {
+        showToast('Önce kamera görüntüsü açılmalı veya "Dosyadan" seçin', 'warn');
+        return;
+      }
+      const canvas = document.getElementById('cam-canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+      stopCameraStream();
+      runRealOCR(dataUrl);
+    });
+    document.getElementById('cam-fallback-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      stopCameraStream();
+      const reader = new FileReader();
+      reader.onload = (ev) => runRealOCR(ev.target.result);
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('today-date-badge').textContent = new Date().toLocaleDateString('tr-TR', {
+      day: '2-digit', month: 'long', year: 'numeric'
+    });
+    document.getElementById('hfa-threshold-input').value = state.hfaThreshold;
+    renderAll();
+  </script>
+
+  <!-- Canlı Kamera Modalı -->
+  <div id="camera-modal" class="modal-backdrop">
+    <div class="modal-card" style="padding:14px;">
+      <div class="row-between">
+        <div style="font-size:15px;font-weight:800;">Kamera Tarayıcı</div>
+        <button id="cam-close-btn" type="button" class="modal-close">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div style="position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;">
+        <video id="cam-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
+        <div style="position:absolute;inset:14% 8%;border:2px solid rgba(56,189,248,0.85);border-radius:12px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,0.28);"></div>
+      </div>
+      <canvas id="cam-canvas" class="hidden"></canvas>
+      <div id="cam-error-msg" class="banner banner-amber hidden" style="font-size:12px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button id="cam-snap-btn" type="button" class="btn btn-primary btn-flex">Fotoğrafı Çek &amp; Tara</button>
+        <label class="btn btn-outline">
+          <span>Dosyadan</span>
+          <input id="cam-fallback-input" type="file" accept="image/*" capture="environment" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
