@@ -6,6 +6,11 @@ echo ============================================
 echo   MARKET DENETIM - GITHUB YUKLEME
 echo ============================================
 echo.
+if exist "_patch_ui.py" del /f /q "_patch_ui.py"
+echo Degisiklikler kaydediliyor...
+git add -A
+git commit -m "Koyu/Acik tema butonu, splash ekrani ve Kasa-Raf resimli ekleme"
+echo.
 echo GitHub giris penceresi acilirsa tarayicidan onaylayin...
 echo.
 git push -u origin main

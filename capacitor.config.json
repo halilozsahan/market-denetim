@@ -2,8 +2,10 @@
   "appId": "com.marketdenetim.app",
   "appName": "Market Denetim",
   "webDir": "www",
+  "backgroundColor": "#070C16",
   "android": {
-    "allowMixedContent": true
+    "allowMixedContent": true,
+    "backgroundColor": "#070C16"
   },
   "server": {
     "androidScheme": "https"
