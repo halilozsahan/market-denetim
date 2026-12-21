@@ -2146,16 +2146,51 @@
 
     function parseTurkishLabelText(raw) {
       const text = (raw || '').replace(/\r/g, '\n');
-      const lines = text.split('\n').map((l) => l.trim()).filter((l) => l.length > 2);
+      const lines = text.split('\n').map((l) => l.trim()).filter((l) => l.length > 1);
       const upper = text.toUpperCase();
 
-      // Fiyatlar (örn. 42,50 veya 215.00 TL)
-      const priceMatches = [];
-      const priceRe = /(\d{1,4}[.,]\d{2})\s*(?:TL|₺)?/gi;
-      let m;
-      while ((m = priceRe.exec(text)) !== null) {
-        const val = parseFloat(m[1].replace(',', '.'));
-        if (!isNaN(val) && val > 0 && val < 50000) priceMatches.push(val);
+      // Satır bazlı fiyat adaylarını topla (birim fiyat satırlarını ve tarihleri ayır)
+      const unitCandidates = [];
+      const shelfCandidates = [];
+      const unitCueRe = /B[İI]R[İI]M|BRM|\/\s*(?:KG|GR?|100\s*G|100\s*ML|L|LT|L[İI]TRE|ADET|ADT)|(?:TL|₺)\s*\/\s*(?:KG|GR?|L|LT|L[İI]TRE|ADET|ADT|100)/i;
+      const shelfCueRe = /SATI[ŞS]|KASA|KDV|ET[İI]KET\s*F[İI]YAT|ÖDENECEK/i;
+      const priceRe = /(\d{1,4}[.,]\d{2})(?!\d)/g;
+
+      lines.forEach((line, idx) => {
+        // Tarihleri fiyat sanmamak için geçici temizle
+        const cleaned = line.replace(/\d{2}[.\/-]\d{2}[.\/-]\d{4}/g, ' ');
+        const isUnitLine = unitCueRe.test(cleaned);
+        const isShelfHint = !isUnitLine && shelfCueRe.test(cleaned);
+        let m;
+        priceRe.lastIndex = 0;
+        while ((m = priceRe.exec(cleaned)) !== null) {
+          const val = parseFloat(m[1].replace(',', '.'));
+          if (isNaN(val) || val <= 0 || val >= 50000) continue;
+          const after = cleaned.slice(m.index + m[0].length, m.index + m[0].length + 10);
+          const hasCurrency = /(?:TL|₺)/i.test(cleaned);
+          const isUnitToken = isUnitLine || /^\s*(?:TL|₺)?\s*\/\s*(?:KG|G|GR|L|LT|ML|ADET|ADT|100)/i.test(after);
+          const entry = { val, idx, hasCurrency, isShelfHint, line: cleaned };
+          if (isUnitToken) unitCandidates.push(entry);
+          else shelfCandidates.push(entry);
+        }
+      });
+
+      // Raf fiyatını seç: birim fiyat olmayan satırlardan KDV/Satış/TL ipuçlu olanı önceliklendir
+      let price = '';
+      if (shelfCandidates.length > 0) {
+        shelfCandidates.sort((a, b) => (b.isShelfHint - a.isShelfHint) || (b.hasCurrency - a.hasCurrency) || (a.idx - b.idx));
+        price = shelfCandidates[0].val;
+      }
+
+      // Birim fiyatı seç: açıkça birim fiyat satırından geleni al, asla raf fiyatını körlemesine kopyalama
+      let unitPrice = '';
+      let unitSourceText = text;
+      if (unitCandidates.length > 0) {
+        unitPrice = unitCandidates[0].val;
+        unitSourceText = unitCandidates[0].line;
+      } else if (shelfCandidates.length > 1) {
+        const other = shelfCandidates.find((c) => Math.abs(c.val - Number(price)) > 0.009);
+        if (other) unitPrice = other.val;
       }
 
       // Tarih (DD.MM.YYYY veya DD/MM/YYYY)
@@ -2165,12 +2200,13 @@
         changeDate = dateMatch[3] + '-' + dateMatch[2] + '-' + dateMatch[1];
       }
 
-      // Birim fiyat & birim türü
+      // Birim türü (önce birim fiyat satırından bak)
       let unitType = 'kg';
-      if (/\bL\b|L[İI]TRE|LT\b/i.test(text)) unitType = 'litre';
-      else if (/\bML\b/i.test(text)) unitType = 'ml';
-      else if (/\bGR\b|\bG\b/i.test(text)) unitType = 'g';
-      else if (/ADET|ADT/i.test(text)) unitType = 'adet';
+      if (/100\s*ML/i.test(unitSourceText)) unitType = 'ml';
+      else if (/100\s*G|\bGR\b|\bG\b/i.test(unitSourceText) && !/\/\s*KG|\bKG\b/i.test(unitSourceText)) unitType = 'g';
+      else if (/\/\s*L\b|\/\s*LT\b|L[İI]TRE|\bLT\b|\bL\b/i.test(unitSourceText)) unitType = 'litre';
+      else if (/\bML\b/i.test(unitSourceText)) unitType = 'ml';
+      else if (/ADET|ADT/i.test(unitSourceText)) unitType = 'adet';
 
       // Yerli üretim ve menşei
       const domestic = /YERL[İI]\s*[ÜU]RET[İI]M|T[ÜU]RK[İI]YE/i.test(upper);
@@ -2178,12 +2214,10 @@
       const originMatch = text.match(/MEN[ŞS]E[İI]?\s*[:\-]?\s*([A-ZÇĞİÖŞÜa-zçğıöşü]+)/i);
       if (originMatch) origin = originMatch[1];
 
-      // En olası fiyat (ana raf fiyatı genellikle ilk veya en büyük fiyat; birim fiyat daha küçük veya yakın)
-      let price = priceMatches.length ? priceMatches[0] : '';
-      let unitPrice = priceMatches.length > 1 ? priceMatches[1] : (price || '');
-
-      const brand = lines[0] ? lines[0].slice(0, 32) : '';
-      const product = lines[1] ? lines[1].slice(0, 48) : (lines[0] ? lines[0].slice(0, 48) : '');
+      // Ürün / marka satırları (sadece rakam veya fiyat olan satırları atla)
+      const textLines = lines.filter((l) => !/^[\d\s.,₺TL\/-]+$/i.test(l) && !unitCueRe.test(l));
+      const brand = textLines[0] ? textLines[0].slice(0, 32) : '';
+      const product = textLines[1] ? textLines[1].slice(0, 48) : (textLines[0] ? textLines[0].slice(0, 48) : '');
 
       return { brand, product, price, changeDate, unitPrice, unitType, origin, domestic };
     }
