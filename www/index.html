@@ -2297,8 +2297,8 @@
       const originMatch = text.match(/MEN[ŞS]E[İI]?\s*[:\-]?\s*([A-ZÇĞİÖŞÜa-zçğıöşü]+)/i);
       if (originMatch) origin = originMatch[1];
 
-      // Ürün / marka satırları (fiyat/barkod/TL satırlarını ele)
-      const filteredLines = lines.filter((l) => l.length > 1 && !/^[\d\s.,'’₺TL\/-]+$/i.test(l) && !unitCueRe.test(l));
+      // Ürün / marka satırları (fiyat/barkod/TL ve dahili başlık satırlarını ele)
+      const filteredLines = lines.filter((l) => l.length > 1 && l.indexOf('[BUYUK-FIYAT-TARAMA]') === -1 && !/^[\d\s.,'’₺TL\/-]+$/i.test(l) && !unitCueRe.test(l));
       const textLines = filteredLines.length ? filteredLines : lines;
       const brand = textLines[0] ? textLines[0].slice(0, 32) : '';
       const product = textLines[1] ? textLines[1].slice(0, 48) : (textLines[0] ? textLines[0].slice(0, 48) : '');
