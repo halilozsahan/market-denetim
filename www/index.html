@@ -1043,6 +1043,10 @@
             </div>
 
             <div id="labeled-only-fields" class="stack-md">
+              <div id="price-candidates-wrap" class="hidden" style="background:#F0F9FF;border:1px solid #BAE6FD;border-radius:12px;padding:8px 10px;">
+                <div style="font-size:11px;font-weight:700;color:#0369A1;margin-bottom:6px;">Okunan Fiyat Adayları (doğru olana dokunun)</div>
+                <div id="price-candidates-bar" class="flex-wrap-gap" style="gap:6px;"></div>
+              </div>
               <div class="grid-2">
                 <div>
                   <label for="f-price" class="field-label">Raf Fiyatı (TL)</label>
@@ -2339,7 +2343,85 @@
       const brand = textLines[0] ? textLines[0].slice(0, 32) : '';
       const product = textLines[1] ? textLines[1].slice(0, 48) : (textLines[0] ? textLines[0].slice(0, 48) : '');
 
-      return { brand, product, price, changeDate, unitPrice, unitType, origin, domestic };
+      // Birim fiyat x gramaj/hacim çapraz doğrulaması (ör. 325 g x 304,62 TL/kg = 99,00 TL)
+      let expectedPrice = '';
+      if (unitPrice !== '' && !isNaN(Number(unitPrice))) {
+        const up = Number(unitPrice);
+        const wText = text.replace(/\[BUYUK-FIYAT-TARAMA\]/g, ' ');
+        const gMatch = wText.match(/(\d{2,4})\s*(?:GR|G)\b/i);
+        const kgMatch = wText.match(/(\d+(?:[.,]\d{1,2})?)\s*KG\b/i);
+        const mlMatch = wText.match(/(\d{2,4})\s*ML\b/i);
+        const ltMatch = wText.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:LT|L[İI]TRE|\bL\b)/i);
+        let qty = null;
+        if (unitType === 'kg' && kgMatch) qty = parseFloat(kgMatch[1].replace(',', '.'));
+        else if (unitType === 'kg' && gMatch) qty = parseFloat(gMatch[1]) / 1000;
+        else if (unitType === 'litre' && ltMatch) qty = parseFloat(ltMatch[1].replace(',', '.'));
+        else if (unitType === 'litre' && mlMatch) qty = parseFloat(mlMatch[1]) / 1000;
+        if (qty && qty > 0 && qty < 50) {
+          const calc = Math.round(up * qty * 100) / 100;
+          if (calc > 0.5 && calc < 25000) expectedPrice = calc;
+        }
+      }
+
+      // Okunan raf fiyatı ile hesaplanan fiyat çok farklıysa (ör. 2900 vs 290 veya 990 vs 99) hesaplananı öne al
+      if (expectedPrice !== '') {
+        if (price === '') {
+          price = expectedPrice;
+        } else {
+          const pNum = Number(price);
+          const ratio = pNum / expectedPrice;
+          if (ratio > 3 || ratio < 0.33) {
+            price = expectedPrice;
+          }
+        }
+      }
+
+      // Tıklanabilir fiyat adayları listesi (tekrarsız)
+      const priceCandidates = [];
+      function pushCand(v, label) {
+        const num = Number(v);
+        if (v === '' || isNaN(num) || num <= 0 || num >= 50000) return;
+        const rounded = Math.round(num * 100) / 100;
+        if (!priceCandidates.some((c) => Math.abs(c.val - rounded) < 0.01)) {
+          priceCandidates.push({ val: rounded, label });
+        }
+      }
+      if (price !== '') pushCand(price, 'Önerilen');
+      if (bigPrice !== '') pushCand(bigPrice, 'Büyük Rakam');
+      if (expectedPrice !== '') pushCand(expectedPrice, 'Hesaplanan');
+      if (splitPrice !== '') pushCand(splitPrice, 'Etiket');
+      shelfCandidates.forEach((c) => pushCand(c.val, 'Satır'));
+      unitCandidates.forEach((c) => pushCand(c.val, 'Birim?'));
+
+      return { brand, product, price, changeDate, unitPrice, unitType, origin, domestic, priceCandidates, expectedPrice };
+    }
+
+    function renderPriceCandidates(candidates, selectedVal) {
+      const wrap = document.getElementById('price-candidates-wrap');
+      const bar = document.getElementById('price-candidates-bar');
+      if (!wrap || !bar) return;
+      if (!Array.isArray(candidates) || !candidates.length) {
+        wrap.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      bar.innerHTML = candidates.slice(0, 6).map((c) => {
+        const isSel = selectedVal !== '' && Math.abs(Number(selectedVal) - c.val) < 0.01;
+        const style = isSel
+          ? 'background:#0284C7;color:#FFFFFF;border:1px solid #0284C7;'
+          : 'background:#FFFFFF;color:#0F172A;border:1px solid #CBD5E1;';
+        const txt = c.val.toFixed(2).replace('.', ',') + ' TL';
+        return '<button type="button" data-cand-val="' + c.val + '" class="price-cand-btn" style="' + style + 'padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;">' + txt + ' <span style="opacity:0.75;font-size:10px;">(' + c.label + ')</span></button>';
+      }).join('');
+      bar.querySelectorAll('.price-cand-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = parseFloat(btn.dataset.candVal);
+          document.getElementById('f-price').value = val;
+          renderPriceCandidates(candidates, val);
+          showToast('Raf fiyatı ' + val.toFixed(2).replace('.', ',') + ' TL olarak seçildi', 'info');
+        });
+      });
     }
 
     async function runRealOCR(imgDataUrl) {
@@ -2355,6 +2437,7 @@
       imgEl.classList.remove('hidden');
       sampleCard.classList.add('hidden');
       rawEl.classList.add('hidden');
+      renderPriceCandidates([], '');
       scanLine.classList.remove('hidden');
       statusEl.style.color = '#0284C7';
       statusEl.textContent = 'Görsel taranıyor (OCR başlatılıyor)...';
@@ -2397,9 +2480,10 @@
           document.getElementById('f-unit-type').value = parsed.unitType;
           if (parsed.origin) document.getElementById('f-origin').value = parsed.origin;
           document.getElementById('f-domestic-logo').checked = !!parsed.domestic;
+          renderPriceCandidates(parsed.priceCandidates, parsed.price);
         }
         statusEl.style.color = '#059669';
-        statusEl.textContent = engineLabel + ' ile okundu — kontrol edip kaydedin';
+        statusEl.textContent = engineLabel + ' ile okundu — gerekirse yukarıdaki rozetten seçin';
         showToast(engineLabel + ' ile etiket okundu', 'success');
       } catch (err) {
         scanLine.classList.add('hidden');

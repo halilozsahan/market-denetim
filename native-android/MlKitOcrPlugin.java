@@ -107,22 +107,20 @@ public class MlKitOcrPlugin extends Plugin {
                 Text res1 = Tasks.await(recognizer.process(InputImage.fromBitmap(pass1Bmp, 0)));
                 appendLines(res1, allLines, 0f, 0f, p1sx, p1sy, 1);
 
-                // Geçiş 2: Küçültülmüş + kontrastlı tam görsel (480px) — dev puntolu raf fiyatlarını (99, 149 vb.) yakalamak için
-                Bitmap smallBmp = resizeToMaxWidth(original, 640);
-                Bitmap pass2Bmp = toHighContrastGray(smallBmp);
+                // Geçiş 2: Renkli küçültülmüş tam görsel (640px) — siyah-beyaz filtre olmadan dev rakam + ince virgülü korur
+                Bitmap pass2Bmp = resizeToMaxWidth(original, 640);
                 float p2sx = (float) original.getWidth() / (float) pass2Bmp.getWidth();
                 float p2sy = (float) original.getHeight() / (float) pass2Bmp.getHeight();
                 Text res2 = Tasks.await(recognizer.process(InputImage.fromBitmap(pass2Bmp, 0)));
                 appendLines(res2, allLines, 0f, 0f, p2sx, p2sy, 2);
 
-                // Geçiş 3: Sağ taraf (fiyat bölgesi) kırpılmış + küçültülmüş (380px) — kenardaki dev rakam + kuruş
+                // Geçiş 3: Sağ taraf (fiyat bölgesi) renkli kırpılmış + küçültülmüş (520px) — kenardaki dev rakam + kuruş
                 int cropX = Math.round(original.getWidth() * 0.30f);
                 int cropY = Math.round(original.getHeight() * 0.15f);
                 int cropW = Math.max(1, original.getWidth() - cropX);
                 int cropH = Math.max(1, original.getHeight() - cropY);
                 Bitmap rightCrop = Bitmap.createBitmap(original, cropX, cropY, cropW, cropH);
-                Bitmap pass3Small = resizeToMaxWidth(rightCrop, 380);
-                Bitmap pass3Bmp = toHighContrastGray(pass3Small);
+                Bitmap pass3Bmp = resizeToMaxWidth(rightCrop, 520);
                 float p3sx = (float) cropW / (float) pass3Bmp.getWidth();
                 float p3sy = (float) cropH / (float) pass3Bmp.getHeight();
                 Text res3 = Tasks.await(recognizer.process(InputImage.fromBitmap(pass3Bmp, 0)));
