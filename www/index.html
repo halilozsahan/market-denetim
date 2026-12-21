@@ -2144,17 +2144,86 @@
       return tesseractPromise;
     }
 
-    function parseTurkishLabelText(raw) {
+    function detectBigPriceFromBoxes(linesMeta) {
+      if (!Array.isArray(linesMeta) || !linesMeta.length) return '';
+      const cleanLines = linesMeta
+        .filter((l) => l && typeof l.text === 'string' && l.height > 0)
+        .map((l) => ({
+          text: l.text.trim(),
+          left: l.left || 0,
+          right: l.right || (l.left || 0) + (l.width || 0),
+          top: l.top || 0,
+          bottom: l.bottom || (l.top || 0) + (l.height || 0),
+          height: l.height || 0,
+          width: l.width || 0
+        }));
+
+      // En yüksek (en büyük puntolu) rakamsal kutuyu bul (örn: 99, 149, 99,00)
+      const numericBoxes = cleanLines.filter((l) => {
+        const t = l.text.replace(/\s+/g, '');
+        if (/^\d{8,13}$/.test(t)) return false; // barkod atla
+        if (/^\d{2}[.\/-]\d{2}[.\/-]\d{4}$/.test(t)) return false; // tarih atla
+        return /^\d{1,4}(?:[.,'’]\d{1,2})?(?:TL|₺)?$/i.test(t);
+      });
+      if (!numericBoxes.length) return '';
+      numericBoxes.sort((a, b) => b.height - a.height);
+      const mainBox = numericBoxes[0];
+      const maxOtherH = cleanLines.reduce((acc, l) => {
+        if (l === mainBox) return acc;
+        return Math.max(acc, l.height);
+      }, 0);
+
+      // Tek başına zaten 99,00 şeklindeyse doğrudan döndür
+      const directMatch = mainBox.text.replace(/\s+/g, '').match(/^(\d{1,4})[.,'’](\d{2})/);
+      if (directMatch) {
+        return parseFloat(directMatch[1] + '.' + directMatch[2]);
+      }
+
+      // Ana rakam tamsayı ise (örn. "99"), sağındaki küçük kuruş kutusunu (",00" / ".90" / "00") bul
+      const intMatch = mainBox.text.replace(/\s+/g, '').match(/^(\d{1,4})$/);
+      if (intMatch) {
+        const intVal = intMatch[1];
+        const centsCandidates = cleanLines.filter((l) => {
+          if (l === mainBox) return false;
+          const t = l.text.replace(/\s+/g, '');
+          if (!/^[.,'’]?\d{2}(?:TL|₺)?$/i.test(t)) return false;
+          const toRight = l.left >= mainBox.left + mainBox.width * 0.45 && (l.left - mainBox.right) <= mainBox.height * 1.8;
+          const vertOverlap = l.top <= mainBox.bottom && l.bottom >= mainBox.top - mainBox.height * 0.2;
+          return toRight && vertOverlap;
+        });
+        if (centsCandidates.length > 0) {
+          centsCandidates.sort((a, b) => a.top - b.top);
+          const cm = centsCandidates[0].text.replace(/\s+/g, '').match(/(\d{2})/);
+          if (cm) return parseFloat(intVal + '.' + cm[1]);
+        }
+        if (mainBox.height >= maxOtherH * 1.25 || cleanLines.length <= 4) {
+          return parseFloat(intVal);
+        }
+      }
+      return '';
+    }
+
+    function parseTurkishLabelText(raw, linesMeta) {
       const text = (raw || '').replace(/\r/g, '\n');
-      const lines = text.split('\n').map((l) => l.trim()).filter((l) => l.length > 1);
+      const lines = text.split('\n').map((l) => l.trim()).filter((l) => l.length > 0);
       const upper = text.toUpperCase();
 
-      // Fiyat adaylarını tek tek yerel bağlamlarıyla (önceki/sonraki kelimelere göre) sınıflandır
+      // 1) Öncelik: ML Kit kutu boyutundan (büyük punto) raf fiyatını yakala (örn: dev 99 + küçük ,00 TL)
+      const bigPrice = detectBigPriceFromBoxes(linesMeta);
+
+      // 2) Bölünmüş çok satırlı raf fiyatı yedeği (örn: "99\n,00\nTL" veya "99 '00 TL")
+      let splitPrice = '';
+      const splitMatch = text.match(/(?:^|\n|\s)(\d{1,4})\s*\n?\s*[.,'’]\s*(\d{2})(?!\d)/);
+      const splitNoCommaMatch = text.match(/(?:^|\n)(\d{1,4})\s*\n\s*(00|25|50|75|90|95|99)\s*\n?\s*(?:TL|₺)/i);
+      if (splitMatch) splitPrice = parseFloat(splitMatch[1] + '.' + splitMatch[2]);
+      else if (splitNoCommaMatch) splitPrice = parseFloat(splitNoCommaMatch[1] + '.' + splitNoCommaMatch[2]);
+
+      // Fiyat adaylarını tek tek yerel bağlamlarıyla sınıflandır
       const unitCandidates = [];
       const shelfCandidates = [];
       const unitCueRe = /B[İI]R[İI]M|BRM|\/\s*(?:KG|GR?|100\s*G|100\s*ML|L|LT|L[İI]TRE|ADET|ADT)|(?:TL|₺)\s*\/\s*(?:KG|GR?|L|LT|L[İI]TRE|ADET|ADT|100)/i;
       const shelfCueRe = /SATI[ŞS]|KASA|KDV|ET[İI]KET\s*F[İI]YAT|ÖDENECEK/i;
-      const priceRe = /(\d{1,4})\s*[.,]\s*(\d{2})(?!\d)/g;
+      const priceRe = /(\d{1,4})\s*[.,'’]\s*(\d{2})(?!\d)/g;
 
       lines.forEach((line, idx) => {
         const cleaned = line.replace(/\d{2}[.\/-]\d{2}[.\/-]\d{4}/g, ' ');
@@ -2179,24 +2248,28 @@
 
       // Raf fiyatını seç
       let price = '';
-      if (shelfCandidates.length > 0) {
+      if (bigPrice !== '') {
+        price = bigPrice;
+      } else if (shelfCandidates.length > 0) {
         shelfCandidates.sort((a, b) => (b.isShelfHint - a.isShelfHint) || (b.hasCurrency - a.hasCurrency) || (a.idx - b.idx));
         price = shelfCandidates[0].val;
+      } else if (splitPrice !== '') {
+        price = splitPrice;
       } else if (unitCandidates.length > 1) {
         price = unitCandidates[0].val;
       }
 
-      // Birim fiyatı seç (tek bir değer varsa iki alana birden aynı sayıyı yazma)
+      // Birim fiyatı seç (ana raf fiyatı ile aynı değeri kopyalama)
       let unitPrice = '';
       let unitSourceText = text;
       if (unitCandidates.length > 0) {
-        const distinctUnit = unitCandidates.find((c) => price === '' || Math.abs(c.val - Number(price)) > 0.009) || unitCandidates[0];
-        if (price === '' || Math.abs(distinctUnit.val - Number(price)) > 0.009) {
+        const distinctUnit = unitCandidates.find((c) => price === '' || Math.abs(c.val - Number(price)) > 0.009);
+        if (distinctUnit) {
           unitPrice = distinctUnit.val;
           unitSourceText = distinctUnit.localCtx || distinctUnit.line;
         }
       } else if (shelfCandidates.length > 1) {
-        const other = shelfCandidates.find((c) => Math.abs(c.val - Number(price)) > 0.009);
+        const other = shelfCandidates.find((c) => price === '' || Math.abs(c.val - Number(price)) > 0.009);
         if (other) {
           unitPrice = other.val;
           unitSourceText = other.localCtx || other.line;
@@ -2224,8 +2297,8 @@
       const originMatch = text.match(/MEN[ŞS]E[İI]?\s*[:\-]?\s*([A-ZÇĞİÖŞÜa-zçğıöşü]+)/i);
       if (originMatch) origin = originMatch[1];
 
-      // Ürün / marka satırları
-      const filteredLines = lines.filter((l) => !/^[\d\s.,₺TL\/-]+$/i.test(l) && !unitCueRe.test(l));
+      // Ürün / marka satırları (fiyat/barkod/TL satırlarını ele)
+      const filteredLines = lines.filter((l) => l.length > 1 && !/^[\d\s.,'’₺TL\/-]+$/i.test(l) && !unitCueRe.test(l));
       const textLines = filteredLines.length ? filteredLines : lines;
       const brand = textLines[0] ? textLines[0].slice(0, 32) : '';
       const product = textLines[1] ? textLines[1].slice(0, 48) : (textLines[0] ? textLines[0].slice(0, 48) : '');
@@ -2252,12 +2325,14 @@
 
       try {
         let text = '';
+        let mlLines = [];
         let engineLabel = 'Google ML Kit';
         const cap = window.Capacitor;
         if (cap && cap.Plugins && cap.Plugins.MlKitOcr && typeof cap.Plugins.MlKitOcr.recognize === 'function') {
           statusEl.textContent = 'Google ML Kit ile okunuyor...';
           const mlRes = await cap.Plugins.MlKitOcr.recognize({ dataUrl: imgDataUrl });
           text = (mlRes && mlRes.text) ? String(mlRes.text).trim() : '';
+          mlLines = (mlRes && Array.isArray(mlRes.lines)) ? mlRes.lines : [];
         } else {
           engineLabel = 'Tesseract.js';
           const T = await loadTesseract();
@@ -2276,7 +2351,7 @@
 
         rawEl.textContent = text;
         rawEl.classList.remove('hidden');
-        const parsed = parseTurkishLabelText(text);
+        const parsed = parseTurkishLabelText(text, mlLines);
         if (parsed.brand) document.getElementById('f-brand').value = parsed.brand;
         if (parsed.product) document.getElementById('f-product').value = parsed.product;
         if (etiketMode === 'labeled') {

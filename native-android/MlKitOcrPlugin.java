@@ -2,13 +2,16 @@ package com.marketdenetim.app;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Rect;
 import android.util.Base64;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.Text;
 import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
@@ -36,6 +39,24 @@ public class MlKitOcrPlugin extends Plugin {
                 .addOnSuccessListener(visionText -> {
                     JSObject ret = new JSObject();
                     ret.put("text", visionText.getText());
+                    JSArray linesArr = new JSArray();
+                    for (Text.TextBlock block : visionText.getTextBlocks()) {
+                        for (Text.Line line : block.getLines()) {
+                            Rect box = line.getBoundingBox();
+                            JSObject obj = new JSObject();
+                            obj.put("text", line.getText());
+                            if (box != null) {
+                                obj.put("left", box.left);
+                                obj.put("top", box.top);
+                                obj.put("right", box.right);
+                                obj.put("bottom", box.bottom);
+                                obj.put("width", box.width());
+                                obj.put("height", box.height());
+                            }
+                            linesArr.put(obj);
+                        }
+                    }
+                    ret.put("lines", linesArr);
                     call.resolve(ret);
                 })
                 .addOnFailureListener(e -> call.reject("ML Kit hata: " + e.getMessage()));
