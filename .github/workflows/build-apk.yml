@@ -31,6 +31,13 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Google ML Kit OCR eklentisini yerlestir
+        run: |
+          mkdir -p android/app/src/main/java/com/marketdenetim/app
+          cp native-android/MlKitOcrPlugin.java android/app/src/main/java/com/marketdenetim/app/MlKitOcrPlugin.java
+          cp native-android/MainActivity.java android/app/src/main/java/com/marketdenetim/app/MainActivity.java
+          sed -i "/implementation project(':capacitor-android')/a \    implementation 'com.google.mlkit:text-recognition:16.0.1'" android/app/build.gradle
+
       - name: Kamera izinlerini AndroidManifest.xml icine ekle
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
@@ -40,7 +47,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
       - name: APK dosyasini yayinla
         uses: actions/upload-artifact@v4

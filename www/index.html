@@ -2251,15 +2251,25 @@
       statusEl.textContent = 'Görsel taranıyor (OCR başlatılıyor)...';
 
       try {
-        const T = await loadTesseract();
-        statusEl.textContent = 'Yazılar okunuyor (Türkçe OCR)...';
-        const res = await T.recognize(imgDataUrl, 'tur+eng');
-        const text = (res && res.data && res.data.text) ? res.data.text.trim() : '';
+        let text = '';
+        let engineLabel = 'Google ML Kit';
+        const cap = window.Capacitor;
+        if (cap && cap.Plugins && cap.Plugins.MlKitOcr && typeof cap.Plugins.MlKitOcr.recognize === 'function') {
+          statusEl.textContent = 'Google ML Kit ile okunuyor...';
+          const mlRes = await cap.Plugins.MlKitOcr.recognize({ dataUrl: imgDataUrl });
+          text = (mlRes && mlRes.text) ? String(mlRes.text).trim() : '';
+        } else {
+          engineLabel = 'Tesseract.js';
+          const T = await loadTesseract();
+          statusEl.textContent = 'Yazılar okunuyor (Türkçe OCR)...';
+          const res = await T.recognize(imgDataUrl, 'tur+eng');
+          text = (res && res.data && res.data.text) ? res.data.text.trim() : '';
+        }
         scanLine.classList.add('hidden');
 
         if (!text) {
           statusEl.style.color = '#D97706';
-          statusEl.textContent = 'Metin okunamadı — daha net/yakın çekin veya manuel girin';
+          statusEl.textContent = engineLabel + ': Metin okunamadı — daha net/yakın çekin';
           showToast('Fotoğrafta okunabilir yazı bulunamadı', 'warn');
           return;
         }
@@ -2278,11 +2288,11 @@
           document.getElementById('f-domestic-logo').checked = !!parsed.domestic;
         }
         statusEl.style.color = '#059669';
-        statusEl.textContent = 'Gerçek OCR okundu — kontrol edip kaydedin';
-        showToast('Etiket metni okundu ve kutular dolduruldu', 'success');
+        statusEl.textContent = engineLabel + ' ile okundu — kontrol edip kaydedin';
+        showToast(engineLabel + ' ile etiket okundu', 'success');
       } catch (err) {
         scanLine.classList.add('hidden');
-        const detail = (err && err.message) ? String(err.message).slice(0, 60) : 'Bilinmeyen hata';
+        const detail = (err && err.message) ? String(err.message).slice(0, 80) : 'Bilinmeyen hata';
         statusEl.style.color = '#D97706';
         statusEl.textContent = 'OCR hatası: ' + detail + ' — manuel girebilirsiniz';
         showToast('OCR çalışmadı: ' + detail, 'warn');
