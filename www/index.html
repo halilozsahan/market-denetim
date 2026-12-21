@@ -1290,6 +1290,114 @@
       .stat-value { font-size: 28px; }
       .kasa-scroll { max-height: 420px; }
     }
+    /* ==================== GİRİŞ EKRANI & MAT GRAFİT KOYU TEMA (ekran.jpeg) ==================== */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      overflow-y: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      background: linear-gradient(160deg, #F8FAFC 0%, #E2E8F0 100%);
+    }
+    html.theme-dark #login-screen {
+      background: radial-gradient(circle at 50% 15%, #2B313E 0%, #161920 75%) !important;
+    }
+    #login-screen.hide { display: none !important; }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 24px;
+      padding: 26px 22px 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    html.theme-dark .login-card {
+      background: #242934 !important;
+      border-color: #373F4E !important;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42) !important;
+    }
+    .login-theme-corner { position: absolute; top: 14px; right: 14px; }
+    .login-brand { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding-top: 4px; }
+    .ministry-title { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; color: #9A722B; text-transform: uppercase; margin: 2px 0 0; }
+    html.theme-dark .ministry-title { color: #E5C17A; }
+    .login-app-title { font-size: 22px; font-weight: 800; color: #0F172A; margin: 0; letter-spacing: -0.02em; }
+    html.theme-dark .login-app-title { color: #EDF2F7; }
+    .login-app-sub { font-size: 12px; color: #64748B; margin: 0; }
+    html.theme-dark .login-app-sub { color: #9AA5B4; }
+    .login-divider { height: 1px; background: #E2E8F0; width: 100%; }
+    html.theme-dark .login-divider { background: #333A48; }
+    .login-submit-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #B4873B 0%, #926A27 100%);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(180, 135, 59, 0.35);
+      cursor: pointer;
+    }
+    .login-submit-btn:active { transform: scale(0.98); }
+    .login-foot { text-align: center; font-size: 11px; color: #64748B; margin: 0; }
+    html.theme-dark .login-foot { color: #9AA5B4; }
+
+    html.theme-dark {
+      --bg: #161920;
+      --surface: #1B1F27;
+      --card: #242934;
+      --navy: #1B1F27;
+      --navy-2: #2D3340;
+      --text: #EDF2F7;
+      --muted: #9AA5B4;
+      --border: #333A48;
+      --border-strong: #434C5E;
+      --sky: #7BA8C9;
+      --sky-dark: #A5C8E1;
+      --sky-soft: rgba(123, 168, 201, 0.16);
+      --emerald: #68B8A8;
+      --emerald-soft: rgba(104, 184, 168, 0.16);
+      --amber: #D4AE62;
+      --amber-soft: rgba(212, 174, 98, 0.16);
+      --rose: #D97A87;
+      --rose-soft: rgba(217, 122, 135, 0.16);
+      --violet: #9CA8C7;
+    }
+    html.theme-dark, html.theme-dark body { background-color: #161920 !important; color: #EDF2F7 !important; }
+    html.theme-dark .app-shell { background: #1B1F27 !important; box-shadow: 0 0 48px rgba(0,0,0,0.45) !important; }
+    html.theme-dark .app-header { background: rgba(27,31,39,0.96) !important; border-bottom-color: #333A48 !important; }
+    html.theme-dark .card { background: #242934 !important; border-color: #333A48 !important; box-shadow: 0 6px 20px rgba(0,0,0,0.22) !important; }
+    html.theme-dark .stat-card { background: linear-gradient(180deg, #2A303C 0%, #232832 100%) !important; border-color: #373F4E !important; box-shadow: 0 6px 16px rgba(0,0,0,0.22) !important; }
+    html.theme-dark .grid-4 .stat-card:nth-child(1) { border-top-color: #7BA8C9 !important; }
+    html.theme-dark .grid-4 .stat-card:nth-child(2) { border-top-color: #68B8A8 !important; }
+    html.theme-dark .grid-4 .stat-card:nth-child(3) { border-top-color: #9CA8C7 !important; }
+    html.theme-dark .grid-4 .stat-card:nth-child(4) { border-top-color: #D97A87 !important; }
+    html.theme-dark .module-card { background: linear-gradient(135deg, #2A303C 0%, #232832 100%) !important; border-color: #363E4D !important; }
+    html.theme-dark .input, html.theme-dark .select, html.theme-dark .checkbox-box, html.theme-dark .dropzone, html.theme-dark .list-item-soft, html.theme-dark .receipt-preview, html.theme-dark .empty-box, html.theme-dark .mini-stat, html.theme-dark .chart-box { background: #1D212A !important; border-color: #3A4252 !important; color: #EDF2F7 !important; }
+    html.theme-dark .list-item, html.theme-dark .hfa-row { background: #262B36 !important; border-color: #363E4D !important; }
+    html.theme-dark .btn-navy { background: #313846 !important; border-color: #464F61 !important; color: #EDF2F7 !important; }
+    html.theme-dark .btn-light, html.theme-dark .pill-btn, html.theme-dark .modal-close { background: #2B313E !important; border-color: #3D4555 !important; color: #DCE3EC !important; }
+    html.theme-dark .btn-outline { background: #1F242E !important; border-color: #3E4656 !important; color: #DCE3EC !important; }
+    html.theme-dark .pill-btn.active { background: #5B83A3 !important; border-color: #7BA8C9 !important; color: #FFFFFF !important; }
+    html.theme-dark .segmented { background: #1A1E26 !important; border-color: #333A48 !important; }
+    html.theme-dark .seg-btn.active { background: #313846 !important; color: #EDF2F7 !important; }
+    html.theme-dark .bottom-nav { background: rgba(27,31,39,0.97) !important; border-top-color: #333A48 !important; }
+    html.theme-dark .nav-btn.active { color: #8AB5D4 !important; }
+    html.theme-dark .nav-btn.active .nav-pill { background: rgba(123,168,201,0.18) !important; }
+    html.theme-dark .modal-card { background: #242934 !important; border-color: #3A4252 !important; }
+    html.theme-dark .kasa-inline-inputs input, html.theme-dark #hfa-threshold-input { background: #1A1E26 !important; border-color: #3A4252 !important; }
+    html.theme-dark #app-splash { background: radial-gradient(circle at 50% 30%, #2A303C 0%, #161920 72%) !important; }
+    html.theme-dark .theme-toggle-btn { background: #2C3340 !important; border-color: #434C5E !important; color: #E5C17A !important; }
+    html.theme-dark .header-apk-btn { background: #2B313E !important; border-color: #404859 !important; color: #B8D2E5 !important; }
+    html.theme-dark .index-pill { background: #313846 !important; color: #B8D2E5 !important; }
   </style>
 </head>
 <body>
@@ -1320,6 +1428,73 @@
       });
     })();
   </script>
+  <!-- ==================== GİRİŞ EKRANI ==================== -->
+  <div id="login-screen" role="dialog" aria-modal="true" aria-label="Giriş Ekranı">
+    <div class="login-card">
+      <div class="login-theme-corner">
+        <button id="login-theme-btn" type="button" class="theme-toggle-btn" onclick="window.__toggleTheme && window.__toggleTheme();" style="min-height:32px;padding:4px 10px;font-size:11px;">
+          <span id="login-theme-icon">☀️</span>
+          <span id="login-theme-label">Açık</span>
+        </button>
+      </div>
+      <div class="login-brand">
+        <div class="ministry-logo-img-wrap" aria-label="T.C. Ticaret Bakanlığı Logosu">
+          <img src="data:image/png;base64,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" alt="T.C. Ticaret Bakanlığı" style="width:118px;height:118px;object-fit:contain;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.22));" />
+        </div>
+        <p class="ministry-title">T.C. Ticaret Bakanlığı</p>
+        <h1 class="login-app-title">Market Denetim Sistemi</h1>
+        <p class="login-app-sub">Etiket · Kasa-Raf · Fahiş Fiyat (HFA) Saha Uygulaması</p>
+      </div>
+      <div class="login-divider"></div>
+      <form id="login-form" class="stack-md" onsubmit="return window.__enterApp(event);">
+        <div>
+          <label for="login-inspector" class="field-label">Denetim Personeli Adı</label>
+          <input id="login-inspector" type="text" class="input" placeholder="Örn: Halil Özşahan / Ekip 1" value="Denetim Ekibi 1" required />
+        </div>
+        <div>
+          <label for="login-district" class="field-label">İlçe Seçimi (Antalya)</label>
+          <select id="login-district" class="select" required>
+            <option value="Muratpaşa">Muratpaşa</option>
+            <option value="Kepez">Kepez</option>
+            <option value="Konyaaltı">Konyaaltı</option>
+            <option value="Aksu">Aksu</option>
+            <option value="Döşemealtı">Döşemealtı</option>
+            <option value="Alanya">Alanya</option>
+            <option value="Manavgat">Manavgat</option>
+            <option value="Serik">Serik</option>
+            <option value="Kemer">Kemer</option>
+            <option value="Elmalı">Elmalı</option>
+            <option value="Korkuteli">Korkuteli</option>
+            <option value="Kumluca">Kumluca</option>
+            <option value="Finike">Finike</option>
+            <option value="Kaş">Kaş</option>
+            <option value="Gazipaşa">Gazipaşa</option>
+            <option value="Demre">Demre</option>
+            <option value="Akseki">Akseki</option>
+            <option value="Gündoğmuş">Gündoğmuş</option>
+            <option value="İbradı">İbradı</option>
+          </select>
+        </div>
+        <div>
+          <label for="login-market" class="field-label">Market Seçimi</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="login-market" class="select" style="flex:1;" required></select>
+            <button id="btn-toggle-add-market" type="button" class="btn btn-outline" onclick="window.__toggleAddMarket();" style="white-space:nowrap;padding:0 12px;min-height:44px;">+ Ekle</button>
+          </div>
+          <div id="add-market-box" class="hidden" style="display:none;gap:8px;margin-top:8px;">
+            <input id="new-market-input" type="text" class="input" placeholder="Yeni market adı yazın..." style="flex:1;" />
+            <button type="button" class="btn btn-emerald" onclick="window.__addCustomMarket();" style="white-space:nowrap;padding:0 14px;">Kaydet</button>
+          </div>
+        </div>
+        <div>
+          <label for="login-code" class="field-label">Sicil / Görev Kodu (İsteğe bağlı)</label>
+          <input id="login-code" type="text" class="input" placeholder="Örn: DNT-07" />
+        </div>
+        <button type="submit" class="login-submit-btn">Sisteme Giriş Yap</button>
+      </form>
+      <p class="login-foot">Çevrimdışı saha kullanımı için hazırlanmıştır · Cep &amp; Tablet uyumlu</p>
+    </div>
+  </div>
   <div id="toast-container" class="toast-container"></div>
 
   <div class="app-shell">
@@ -1334,10 +1509,13 @@
           <p id="header-subtitle" class="header-subtitle">Etiket · Kasa-Raf · HFA Takip</p>
         </div>
       </div>
-      <button id="btn-apk-info" type="button" class="header-apk-btn">
-        <svg class="icon icon-xs" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
-        <span>APK Planı</span>
-      </button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button id="btn-logout-login" type="button" class="header-apk-btn" onclick="window.__logoutToLogin && window.__logoutToLogin();" title="Giriş ekranına dön">Giriş</button>
+        <button id="btn-apk-info" type="button" class="header-apk-btn">
+          <svg class="icon icon-xs" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>
+          <span>APK Planı</span>
+        </button>
+      </div>
     </header>
 
     <main class="main-content">
@@ -1351,7 +1529,7 @@
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span id="today-date-badge" class="badge badge-slate"></span>
-              <button id="theme-toggle-home" type="button" class="theme-toggle-btn" aria-label="Tema Değiştir">
+              <button id="theme-toggle-home" type="button" class="theme-toggle-btn" onclick="window.__toggleTheme && window.__toggleTheme();" aria-label="Tema Değiştir">
                 <span id="theme-toggle-icon">☀️</span>
                 <span id="theme-toggle-label">Açık Mod</span>
               </button>
@@ -2513,14 +2691,14 @@
       const area = padL + ',' + (padT + plotH) + ' ' + poly + ' ' + (padL + plotW) + ',' + (padT + plotH);
 
       const isDark = document.documentElement.classList.contains('theme-dark');
-      const gridColor = isDark ? '#1E293B' : '#E2E8F0';
-      const yLblColor = isDark ? '#94A3B8' : '#64748B';
-      const xLblColor = isDark ? '#CBD5E1' : '#475569';
-      const valColor = isDark ? '#7DD3FC' : '#0284C7';
-      const lineColor = isDark ? '#38BDF8' : '#0284C7';
-      const areaFill = isDark ? 'rgba(56,189,248,0.18)' : 'rgba(2,132,199,0.12)';
-      const dotFill = isDark ? '#FFFFFF' : '#0F172A';
-      const dotStroke = isDark ? '#38BDF8' : '#FFFFFF';
+      const gridColor = isDark ? '#333A48' : '#E2E8F0';
+      const yLblColor = isDark ? '#8C95A6' : '#64748B';
+      const xLblColor = isDark ? '#B2BAC8' : '#475569';
+      const valColor = isDark ? '#B8D2E5' : '#0284C7';
+      const lineColor = isDark ? '#7BA8C9' : '#0284C7';
+      const areaFill = isDark ? 'rgba(123,168,201,0.22)' : 'rgba(2,132,199,0.12)';
+      const dotFill = isDark ? '#E6EAF2' : '#0F172A';
+      const dotStroke = isDark ? '#7BA8C9' : '#FFFFFF';
 
       let grid = '';
       for (let i = 0; i <= 2; i++) {
@@ -3183,23 +3361,128 @@
       const isDark = mode !== 'light';
       document.documentElement.classList.toggle('theme-dark', isDark);
       const meta = document.getElementById('meta-theme-color');
-      if (meta) meta.setAttribute('content', isDark ? '#070C16' : '#0F172A');
+      if (meta) meta.setAttribute('content', isDark ? '#161920' : '#0F172A');
       const iconEl = document.getElementById('theme-toggle-icon');
       const lblEl = document.getElementById('theme-toggle-label');
       if (iconEl) iconEl.textContent = isDark ? '☀️' : '🌙';
       if (lblEl) lblEl.textContent = isDark ? 'Açık Mod' : 'Koyu Mod';
+      const lIcon = document.getElementById('login-theme-icon');
+      const lLbl = document.getElementById('login-theme-label');
+      if (lIcon) lIcon.textContent = isDark ? '☀️' : '🌙';
+      if (lLbl) lLbl.textContent = isDark ? 'Açık' : 'Koyu';
       try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (e) {}
+      if (typeof renderAll === 'function' && document.getElementById('hfa-svg-chart')) {
+        try { renderHfaDetail && renderHfaDetail(); } catch (e) {}
+      }
     }
+    window.__toggleTheme = function() {
+      const next = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
+      applyTheme(next);
+      showToast(next === 'dark' ? 'Koyu mod açıldı' : 'Açık mod açıldı', 'info');
+    };
     const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch (e) { return 'dark'; } })();
     applyTheme(savedTheme);
-    const homeThemeBtn = document.getElementById('theme-toggle-home');
-    if (homeThemeBtn) {
-      homeThemeBtn.addEventListener('click', () => {
-        const next = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark';
-        applyTheme(next);
-        showToast(next === 'dark' ? 'Koyu mod açıldı' : 'Açık mod açıldı', 'info');
+
+    // ===== GİRİŞ EKRANI & ÖZEL MARKET YÖNETİMİ =====
+    const MARKETS_KEY = 'market_denetim_custom_markets';
+    const DEFAULT_MARKETS = ['A101', 'BİM', 'ŞOK', 'CarrefourSA', 'Migros', 'Tahtakale', 'Elmalı', 'Alya'];
+    function loadMarkets() {
+      let custom = [];
+      try { custom = JSON.parse(localStorage.getItem(MARKETS_KEY) || '[]'); } catch (e) {}
+      if (!Array.isArray(custom)) custom = [];
+      const seen = new Set();
+      const out = [];
+      DEFAULT_MARKETS.concat(custom).forEach((m) => {
+        const clean = String(m || '').trim();
+        const key = clean.toLocaleLowerCase('tr-TR');
+        if (clean && !seen.has(key)) { seen.add(key); out.push(clean); }
+      });
+      return out;
+    }
+    function renderMarketOptions(selectedVal) {
+      const sel = document.getElementById('login-market');
+      if (!sel) return;
+      const list = loadMarkets();
+      sel.innerHTML = '';
+      list.forEach((m) => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        if (selectedVal && selectedVal === m) opt.selected = true;
+        sel.appendChild(opt);
       });
     }
+    window.__toggleAddMarket = function() {
+      const box = document.getElementById('add-market-box');
+      if (!box) return;
+      const isHidden = box.style.display === 'none' || box.classList.contains('hidden');
+      if (isHidden) {
+        box.classList.remove('hidden');
+        box.style.display = 'flex';
+        const inp = document.getElementById('new-market-input');
+        if (inp) inp.focus();
+      } else {
+        box.classList.add('hidden');
+        box.style.display = 'none';
+      }
+    };
+    window.__addCustomMarket = function() {
+      const inp = document.getElementById('new-market-input');
+      if (!inp) return;
+      const name = inp.value.trim();
+      if (!name) { showToast('Lütfen market adını yazın', 'error'); return; }
+      let custom = [];
+      try { custom = JSON.parse(localStorage.getItem(MARKETS_KEY) || '[]'); } catch (e) {}
+      if (!Array.isArray(custom)) custom = [];
+      const allLower = loadMarkets().map((x) => x.toLocaleLowerCase('tr-TR'));
+      if (!allLower.includes(name.toLocaleLowerCase('tr-TR'))) {
+        custom.push(name);
+        try { localStorage.setItem(MARKETS_KEY, JSON.stringify(custom)); } catch (e) {}
+      }
+      renderMarketOptions(name);
+      inp.value = '';
+      const box = document.getElementById('add-market-box');
+      if (box) { box.classList.add('hidden'); box.style.display = 'none'; }
+      showToast('"' + name + '" listeye eklendi', 'success');
+    };
+    const SESSION_KEY = 'market_denetim_session';
+    renderMarketOptions('A101');
+    try {
+      const savedSess = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (savedSess) {
+        if (savedSess.inspector) document.getElementById('login-inspector').value = savedSess.inspector;
+        if (savedSess.district) document.getElementById('login-district').value = savedSess.district;
+        if (savedSess.market) renderMarketOptions(savedSess.market);
+        if (savedSess.code) document.getElementById('login-code').value = savedSess.code;
+      }
+    } catch (e) {}
+
+    window.__enterApp = function(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const insp = (document.getElementById('login-inspector').value || 'Denetim Ekibi 1').trim();
+      const dist = (document.getElementById('login-district').value || 'Muratpaşa').trim();
+      const mkt = (document.getElementById('login-market').value || 'A101').trim();
+      const code = (document.getElementById('login-code').value || '').trim();
+      const fullInspector = code ? (insp + ' (' + code + ')') : insp;
+      const fullMarket = dist + ' — ' + mkt;
+      const gm = document.getElementById('global-market-name');
+      const gi = document.getElementById('global-inspector-name');
+      if (gm) gm.value = fullMarket;
+      if (gi) gi.value = fullInspector;
+      if (typeof state === 'object' && state) {
+        state.marketName = fullMarket;
+        state.inspectorName = fullInspector;
+      }
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify({ inspector: insp, district: dist, market: mkt, code })); } catch (err) {}
+      const ls = document.getElementById('login-screen');
+      if (ls) ls.classList.add('hide');
+      showToast('Hoş geldiniz — ' + fullMarket, 'success');
+      return false;
+    };
+    window.__logoutToLogin = function() {
+      const ls = document.getElementById('login-screen');
+      if (ls) ls.classList.remove('hide');
+    };
 
     document.getElementById('hfa-threshold-input').value = state.hfaThreshold;
     renderAll();
