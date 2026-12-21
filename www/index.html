@@ -2263,8 +2263,42 @@
       document.getElementById('camera-modal').classList.remove('open');
     }
 
+    async function openNativeCapacitorCamera() {
+      const cap = window.Capacitor;
+      if (!cap || !cap.Plugins || !cap.Plugins.Camera) return false;
+      try {
+        const Camera = cap.Plugins.Camera;
+        if (typeof Camera.requestPermissions === 'function') {
+          await Camera.requestPermissions({ permissions: ['camera', 'photos'] });
+        }
+        const photo = await Camera.getPhoto({
+          quality: 85,
+          allowEditing: false,
+          resultType: 'dataUrl',
+          source: 'CAMERA',
+          correctOrientation: true
+        });
+        if (photo && photo.dataUrl) {
+          runRealOCR(photo.dataUrl);
+        }
+        return true;
+      } catch (err) {
+        const msg = String((err && err.message) || err || '').toLowerCase();
+        if (msg.includes('cancel') || msg.includes('dismiss')) {
+          showToast('Kamera iptal edildi', 'info');
+        } else {
+          showToast('Kamera hatası: ' + ((err && err.message) || 'İzin kontrol edin'), 'error');
+        }
+        return true;
+      }
+    }
+
     async function openLiveCamera(target) {
       camTarget = target || 'etiket';
+      // APK içinde doğrudan native Capacitor Camera kullan
+      const usedNative = await openNativeCapacitorCamera();
+      if (usedNative) return;
+
       const modal = document.getElementById('camera-modal');
       const video = document.getElementById('cam-video');
       const errBox = document.getElementById('cam-error-msg');
