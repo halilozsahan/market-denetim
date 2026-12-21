@@ -2149,48 +2149,58 @@
       const lines = text.split('\n').map((l) => l.trim()).filter((l) => l.length > 1);
       const upper = text.toUpperCase();
 
-      // Satır bazlı fiyat adaylarını topla (birim fiyat satırlarını ve tarihleri ayır)
+      // Fiyat adaylarını tek tek yerel bağlamlarıyla (önceki/sonraki kelimelere göre) sınıflandır
       const unitCandidates = [];
       const shelfCandidates = [];
       const unitCueRe = /B[İI]R[İI]M|BRM|\/\s*(?:KG|GR?|100\s*G|100\s*ML|L|LT|L[İI]TRE|ADET|ADT)|(?:TL|₺)\s*\/\s*(?:KG|GR?|L|LT|L[İI]TRE|ADET|ADT|100)/i;
       const shelfCueRe = /SATI[ŞS]|KASA|KDV|ET[İI]KET\s*F[İI]YAT|ÖDENECEK/i;
-      const priceRe = /(\d{1,4}[.,]\d{2})(?!\d)/g;
+      const priceRe = /(\d{1,4})\s*[.,]\s*(\d{2})(?!\d)/g;
 
       lines.forEach((line, idx) => {
-        // Tarihleri fiyat sanmamak için geçici temizle
         const cleaned = line.replace(/\d{2}[.\/-]\d{2}[.\/-]\d{4}/g, ' ');
-        const isUnitLine = unitCueRe.test(cleaned);
-        const isShelfHint = !isUnitLine && shelfCueRe.test(cleaned);
+        const isShelfHint = shelfCueRe.test(cleaned);
         let m;
         priceRe.lastIndex = 0;
         while ((m = priceRe.exec(cleaned)) !== null) {
-          const val = parseFloat(m[1].replace(',', '.'));
+          const val = parseFloat(m[1] + '.' + m[2]);
           if (isNaN(val) || val <= 0 || val >= 50000) continue;
-          const after = cleaned.slice(m.index + m[0].length, m.index + m[0].length + 10);
-          const hasCurrency = /(?:TL|₺)/i.test(cleaned);
-          const isUnitToken = isUnitLine || /^\s*(?:TL|₺)?\s*\/\s*(?:KG|G|GR|L|LT|ML|ADET|ADT|100)/i.test(after);
-          const entry = { val, idx, hasCurrency, isShelfHint, line: cleaned };
+          const before = cleaned.slice(Math.max(0, m.index - 18), m.index);
+          const after = cleaned.slice(m.index + m[0].length, m.index + m[0].length + 14);
+          const localCtx = before + ' ' + after;
+          const hasCurrency = /(?:TL|₺)/i.test(localCtx);
+          const isUnitToken =
+            /B[İI]R[İI]M|BRM/i.test(before) ||
+            /^\s*(?:TL|₺)?\s*\/\s*(?:KG|G|GR|L|LT|ML|ADET|ADT|100)/i.test(after);
+          const entry = { val, idx, hasCurrency, isShelfHint, line: cleaned, localCtx };
           if (isUnitToken) unitCandidates.push(entry);
           else shelfCandidates.push(entry);
         }
       });
 
-      // Raf fiyatını seç: birim fiyat olmayan satırlardan KDV/Satış/TL ipuçlu olanı önceliklendir
+      // Raf fiyatını seç
       let price = '';
       if (shelfCandidates.length > 0) {
         shelfCandidates.sort((a, b) => (b.isShelfHint - a.isShelfHint) || (b.hasCurrency - a.hasCurrency) || (a.idx - b.idx));
         price = shelfCandidates[0].val;
+      } else if (unitCandidates.length > 1) {
+        price = unitCandidates[0].val;
       }
 
-      // Birim fiyatı seç: açıkça birim fiyat satırından geleni al, asla raf fiyatını körlemesine kopyalama
+      // Birim fiyatı seç (tek bir değer varsa iki alana birden aynı sayıyı yazma)
       let unitPrice = '';
       let unitSourceText = text;
       if (unitCandidates.length > 0) {
-        unitPrice = unitCandidates[0].val;
-        unitSourceText = unitCandidates[0].line;
+        const distinctUnit = unitCandidates.find((c) => price === '' || Math.abs(c.val - Number(price)) > 0.009) || unitCandidates[0];
+        if (price === '' || Math.abs(distinctUnit.val - Number(price)) > 0.009) {
+          unitPrice = distinctUnit.val;
+          unitSourceText = distinctUnit.localCtx || distinctUnit.line;
+        }
       } else if (shelfCandidates.length > 1) {
         const other = shelfCandidates.find((c) => Math.abs(c.val - Number(price)) > 0.009);
-        if (other) unitPrice = other.val;
+        if (other) {
+          unitPrice = other.val;
+          unitSourceText = other.localCtx || other.line;
+        }
       }
 
       // Tarih (DD.MM.YYYY veya DD/MM/YYYY)
@@ -2200,7 +2210,7 @@
         changeDate = dateMatch[3] + '-' + dateMatch[2] + '-' + dateMatch[1];
       }
 
-      // Birim türü (önce birim fiyat satırından bak)
+      // Birim türü (önce birim fiyat bağlamından bak)
       let unitType = 'kg';
       if (/100\s*ML/i.test(unitSourceText)) unitType = 'ml';
       else if (/100\s*G|\bGR\b|\bG\b/i.test(unitSourceText) && !/\/\s*KG|\bKG\b/i.test(unitSourceText)) unitType = 'g';
@@ -2214,8 +2224,9 @@
       const originMatch = text.match(/MEN[ŞS]E[İI]?\s*[:\-]?\s*([A-ZÇĞİÖŞÜa-zçğıöşü]+)/i);
       if (originMatch) origin = originMatch[1];
 
-      // Ürün / marka satırları (sadece rakam veya fiyat olan satırları atla)
-      const textLines = lines.filter((l) => !/^[\d\s.,₺TL\/-]+$/i.test(l) && !unitCueRe.test(l));
+      // Ürün / marka satırları
+      const filteredLines = lines.filter((l) => !/^[\d\s.,₺TL\/-]+$/i.test(l) && !unitCueRe.test(l));
+      const textLines = filteredLines.length ? filteredLines : lines;
       const brand = textLines[0] ? textLines[0].slice(0, 32) : '';
       const product = textLines[1] ? textLines[1].slice(0, 48) : (textLines[0] ? textLines[0].slice(0, 48) : '');
 
@@ -2259,9 +2270,9 @@
         if (parsed.brand) document.getElementById('f-brand').value = parsed.brand;
         if (parsed.product) document.getElementById('f-product').value = parsed.product;
         if (etiketMode === 'labeled') {
-          if (parsed.price) document.getElementById('f-price').value = parsed.price;
+          if (parsed.price !== '') document.getElementById('f-price').value = parsed.price;
           if (parsed.changeDate) document.getElementById('f-change-date').value = parsed.changeDate;
-          if (parsed.unitPrice) document.getElementById('f-unit-price').value = parsed.unitPrice;
+          if (parsed.unitPrice !== '') document.getElementById('f-unit-price').value = parsed.unitPrice;
           document.getElementById('f-unit-type').value = parsed.unitType;
           if (parsed.origin) document.getElementById('f-origin').value = parsed.origin;
           document.getElementById('f-domestic-logo').checked = !!parsed.domestic;
@@ -2271,9 +2282,10 @@
         showToast('Etiket metni okundu ve kutular dolduruldu', 'success');
       } catch (err) {
         scanLine.classList.add('hidden');
+        const detail = (err && err.message) ? String(err.message).slice(0, 60) : 'Bilinmeyen hata';
         statusEl.style.color = '#D97706';
-        statusEl.textContent = 'Çevrimdışı: OCR motoruna ulaşılamadı — manuel girebilirsiniz';
-        showToast('İnternet/OCR erişimi yok. Manuel giriş veya APK ML Kit gerekir.', 'warn');
+        statusEl.textContent = 'OCR hatası: ' + detail + ' — manuel girebilirsiniz';
+        showToast('OCR çalışmadı: ' + detail, 'warn');
       }
     }
 
