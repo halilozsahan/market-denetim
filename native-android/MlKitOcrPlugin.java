@@ -45,7 +45,7 @@ public class MlKitOcrPlugin extends Plugin {
         ColorMatrix gray = new ColorMatrix();
         gray.setSaturation(0f);
         // Hafif kontrast artışı (parlak etiket yansımalarında büyük rakamları netleştirir)
-        float c = 1.45f;
+        float c = 1.15f;
         float t = (-0.5f * c + 0.5f) * 255f;
         ColorMatrix contrast = new ColorMatrix(new float[]{
             c, 0, 0, 0, t,
@@ -108,7 +108,7 @@ public class MlKitOcrPlugin extends Plugin {
                 appendLines(res1, allLines, 0f, 0f, p1sx, p1sy, 1);
 
                 // Geçiş 2: Küçültülmüş + kontrastlı tam görsel (480px) — dev puntolu raf fiyatlarını (99, 149 vb.) yakalamak için
-                Bitmap smallBmp = resizeToMaxWidth(original, 480);
+                Bitmap smallBmp = resizeToMaxWidth(original, 640);
                 Bitmap pass2Bmp = toHighContrastGray(smallBmp);
                 float p2sx = (float) original.getWidth() / (float) pass2Bmp.getWidth();
                 float p2sy = (float) original.getHeight() / (float) pass2Bmp.getHeight();

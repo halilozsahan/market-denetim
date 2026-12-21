@@ -2158,31 +2158,50 @@
           width: l.width || 0
         }));
 
-      // En yüksek (en büyük puntolu) rakamsal kutuyu bul (örn: 99, 149, 99,00)
+      // En yüksek (en büyük puntolu) rakamsal kutuyu bul; virgüllü/noktalı olanı (290,00) düz sayıya (2900) tercih et
       const numericBoxes = cleanLines.filter((l) => {
         const t = l.text.replace(/\s+/g, '');
         if (/^\d{8,13}$/.test(t)) return false; // barkod atla
         if (/^\d{2}[.\/-]\d{2}[.\/-]\d{4}$/.test(t)) return false; // tarih atla
-        return /^\d{1,4}(?:[.,'’]\d{1,2})?(?:TL|₺)?$/i.test(t);
+        return /^\d{1,5}(?:[.,'’]\d{1,2})?(?:TL|₺)?$/i.test(t);
       });
       if (!numericBoxes.length) return '';
-      numericBoxes.sort((a, b) => b.height - a.height);
+
+      // Önce virgülsüz birleşmiş fiyat kontrolü yardımcısı (ör: 29000 -> 290.00, 2900 -> 290)
+      const allTextRaw = cleanLines.map((l) => l.text).join('\n');
+      const hasComma00 = /[.,'’]\s*00\b/.test(allTextRaw);
+
+      numericBoxes.sort((a, b) => {
+        const aDec = /[.,'’]\d{2}/.test(a.text) ? 1 : 0;
+        const bDec = /[.,'’]\d{2}/.test(b.text) ? 1 : 0;
+        if (Math.abs(a.height - b.height) <= Math.max(a.height, b.height) * 0.25 && aDec !== bDec) {
+          return bDec - aDec;
+        }
+        return b.height - a.height;
+      });
       const mainBox = numericBoxes[0];
       const maxOtherH = cleanLines.reduce((acc, l) => {
         if (l === mainBox) return acc;
         return Math.max(acc, l.height);
       }, 0);
 
-      // Tek başına zaten 99,00 şeklindeyse doğrudan döndür
+      // Tek başına zaten 290,00 / 99,00 şeklindeyse doğrudan döndür
       const directMatch = mainBox.text.replace(/\s+/g, '').match(/^(\d{1,4})[.,'’](\d{2})/);
       if (directMatch) {
         return parseFloat(directMatch[1] + '.' + directMatch[2]);
       }
 
-      // Ana rakam tamsayı ise (örn. "99"), sağındaki küçük kuruş kutusunu (",00" / ".90" / "00") bul
-      const intMatch = mainBox.text.replace(/\s+/g, '').match(/^(\d{1,4})$/);
+      // Ana rakam tamsayı ise (örn. "99", "290", "2900", "29000")
+      const intMatch = mainBox.text.replace(/\s+/g, '').match(/^(\d{1,5})$/);
       if (intMatch) {
-        const intVal = intMatch[1];
+        let intVal = intMatch[1];
+
+        // Birleşmiş 5 haneli kuruş (örn. 29000 -> 290.00, 14950 -> 149.50)
+        if (/^\d{3}(00|25|50|75|90|95|99)$/.test(intVal)) {
+          return parseFloat(intVal.slice(0, 3) + '.' + intVal.slice(3));
+        }
+
+        // Sağındaki küçük kuruş kutusunu (",00" / ".90" / "00") bul
         const centsCandidates = cleanLines.filter((l) => {
           if (l === mainBox) return false;
           const t = l.text.replace(/\s+/g, '');
@@ -2191,6 +2210,23 @@
           const vertOverlap = l.top <= mainBox.bottom && l.bottom >= mainBox.top - mainBox.height * 0.2;
           return toRight && vertOverlap;
         });
+
+        // 4 haneli ve sonu 0/00 ile biten birleşmiş dev fiyat düzeltmesi (örn. 290.00 -> 2900)
+        if (/^\d{3}0$/.test(intVal)) {
+          const base3 = intVal.slice(0, 3);
+          const hasBaseElsewhere = cleanLines.some((l) => l !== mainBox && new RegExp('\\b' + base3 + '\\b').test(l.text));
+          if (hasBaseElsewhere || hasComma00 || centsCandidates.length > 0) {
+            return parseFloat(base3 + '.00');
+          }
+        }
+        if (/^\d{2}(00|25|50|75|90|95|99)$/.test(intVal)) {
+          const base2 = intVal.slice(0, 2);
+          const hasBaseElsewhere = cleanLines.some((l) => l !== mainBox && new RegExp('\\b' + base2 + '\\b').test(l.text));
+          if (hasBaseElsewhere || centsCandidates.length > 0) {
+            return parseFloat(base2 + '.' + intVal.slice(2));
+          }
+        }
+
         if (centsCandidates.length > 0) {
           centsCandidates.sort((a, b) => a.top - b.top);
           const cm = centsCandidates[0].text.replace(/\s+/g, '').match(/(\d{2})/);
